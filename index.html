@@ -1,0 +1,1577 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>台股主動動能AI策略 | 每日績效與持股追蹤儀表板</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #0b1120;
+      color: #e2e8f0;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 3px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    .tab-btn.active {
+      background-color: rgba(56, 189, 248, 0.14);
+      color: #38bdf8;
+      border-color: rgba(56, 189, 248, 0.45);
+    }
+    .tf-btn.active, .metric-btn.active, .filter-btn.active {
+      background-color: #0284c7;
+      color: #ffffff;
+      border-color: #38bdf8;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-sky-500/30">
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden items-center gap-2 rounded-lg border border-sky-500/40 bg-slate-900/95 px-4 py-3 text-sm text-slate-100 shadow-xl backdrop-blur">
+    <i data-lucide="check-circle-2" class="h-4 w-4 text-sky-400"></i>
+    <span id="toastMsg">已複製到剪貼簿</span>
+  </div>
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/90 bg-slate-950/90 backdrop-blur-md">
+    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-wrap items-center justify-between gap-3 py-3.5">
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 shadow-lg shadow-sky-500/20">
+            <i data-lucide="trending-up" class="h-5 w-5 text-white"></i>
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <h1 class="text-base font-bold tracking-tight text-white sm:text-lg">台股主動動能AI策略</h1>
+              <span class="rounded-full border border-sky-500/40 bg-sky-500/10 px-2 py-0.5 text-[11px] font-semibold text-sky-300">v1.3 Day 2 盤後結算</span>
+            </div>
+            <p class="text-xs text-slate-400">
+              由 Gemini 每日盤後結合技術動能、籌碼與輿情自主挑選台股、覆盤檢討並持續進化的主動投資實驗
+            </p>
+          </div>
+        </div>
+
+        <div class="text-right">
+          <div class="text-[11px] uppercase tracking-wider text-slate-400">最新資料基準日</div>
+          <div id="headerDate" class="tabular-nums text-sm font-semibold text-white">2026-12-01 盤後</div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex gap-1.5 overflow-x-auto pb-3" aria-label="儀表板分頁">
+        <button type="button" data-tab="overview" class="tab-btn active shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-transparent px-3.5 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-slate-800/70">
+          <i data-lucide="layout-dashboard" class="h-3.5 w-3.5"></i>總覽與績效
+        </button>
+        <button type="button" data-tab="holdings" class="tab-btn shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-transparent px-3.5 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-slate-800/70">
+          <i data-lucide="briefcase" class="h-3.5 w-3.5"></i>目前持股與異動
+        </button>
+        <button type="button" data-tab="journal" class="tab-btn shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-transparent px-3.5 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-slate-800/70">
+          <i data-lucide="file-text" class="h-3.5 w-3.5"></i>盤面分析與明日策略
+        </button>
+        <button type="button" data-tab="screener" class="tab-btn shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-transparent px-3.5 py-1.5 text-xs font-medium text-slate-300 transition hover:bg-slate-800/70">
+          <i data-lucide="radar" class="h-3.5 w-3.5"></i>選股雷達與進化日誌
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
+    <!-- Global KPI Strip (4 cards: NAV=總資產, 累積報酬率, 相對基準表現, 持股水位/現金) -->
+    <section class="mb-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-4">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span>總資產 (NAV)</span>
+          <i data-lucide="wallet" class="h-3.5 w-3.5 text-sky-400"></i>
+        </div>
+        <div id="kpiNavAum" class="tabular-nums mt-1.5 text-xl font-bold text-white">NT$5,000,000</div>
+        <div id="kpiPnlDollar" class="tabular-nums mt-1 text-xs text-slate-400">總損益 NT$0</div>
+      </div>
+
+      <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-4">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span>累積報酬率</span>
+          <i data-lucide="activity" class="h-3.5 w-3.5 text-indigo-400"></i>
+        </div>
+        <div id="kpiCumRet" class="tabular-nums mt-1.5 text-xl font-bold text-slate-200">0.00%</div>
+        <div id="kpiDailyPnl" class="tabular-nums mt-1 text-xs text-slate-400">當日損益 NT$0 (0.00%)</div>
+      </div>
+
+      <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-4">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span>相對基準表現 (vs 2330)</span>
+          <i data-lucide="bar-chart-2" class="h-3.5 w-3.5 text-amber-400"></i>
+        </div>
+        <div id="kpiAlpha" class="tabular-nums mt-1.5 text-xl font-bold text-slate-200">0.00%</div>
+        <div id="kpiTsmcRef" class="tabular-nums mt-1 text-xs text-slate-400">基準起算價 2,180 (11/27)</div>
+      </div>
+
+      <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-4">
+        <div class="flex items-center justify-between text-xs text-slate-400">
+          <span>持股水位 / 現金</span>
+          <i data-lucide="pie-chart" class="h-3.5 w-3.5 text-cyan-400"></i>
+        </div>
+        <div id="kpiInvestedPct" class="tabular-nums mt-1.5 text-xl font-bold text-white">0.00%</div>
+        <div id="kpiCash" class="tabular-nums mt-1 text-xs text-slate-400">現金 NT$5,000,000 (100.00%)</div>
+      </div>
+    </section>
+
+    <!-- TAB 1: OVERVIEW & PERFORMANCE -->
+    <section id="tab-overview" class="tab-panel space-y-6">
+      <!-- Performance Chart Card -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 id="chartTitle" class="text-base font-bold text-white">台股主動動能AI策略 — 總資產 (NAV) 走勢</h2>
+            <p id="chartSubtitle" class="mt-0.5 text-xs text-slate-400">
+              今日（2026-11-27）為策略啟動分析日，尚未執行任何買賣，起始總資產 (NAV) 為 NT$5,000,000；自下個交易日 11/30 起將隨每日收盤自動延伸曲線。
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Metric Toggle -->
+            <div class="inline-flex rounded-lg border border-slate-700 bg-slate-950 p-0.5">
+              <button type="button" data-metric="nav" class="metric-btn active rounded-md px-2.5 py-1 text-xs font-medium text-slate-300 transition">NAV (總資產)</button>
+              <button type="button" data-metric="return" class="metric-btn rounded-md px-2.5 py-1 text-xs font-medium text-slate-300 transition">累積報酬率 (%)</button>
+            </div>
+            <!-- Timeframe Toggle -->
+            <div class="inline-flex rounded-lg border border-slate-700 bg-slate-950 p-0.5">
+              <button type="button" data-tf="1W" class="tf-btn rounded-md px-2.5 py-1 text-xs font-medium text-slate-300 transition">1W</button>
+              <button type="button" data-tf="1M" class="tf-btn rounded-md px-2.5 py-1 text-xs font-medium text-slate-300 transition">1M</button>
+              <button type="button" data-tf="YTD" class="tf-btn rounded-md px-2.5 py-1 text-xs font-medium text-slate-300 transition">YTD</button>
+              <button type="button" data-tf="1Y" class="tf-btn rounded-md px-2.5 py-1 text-xs font-medium text-slate-300 transition">1Y</button>
+              <button type="button" data-tf="ALL" class="tf-btn active rounded-md px-2.5 py-1 text-xs font-medium text-slate-300 transition">All</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="relative h-72 w-full">
+          <canvas id="perfChart"></canvas>
+        </div>
+
+        <div class="mt-4 grid grid-cols-1 gap-3 border-t border-slate-800 pt-4 text-xs sm:grid-cols-3">
+          <div class="rounded-lg bg-slate-950/70 p-3">
+            <div class="text-slate-400">策略狀態</div>
+            <div class="mt-1 text-sm font-semibold text-sky-300">Day 2 限價低接＋逢高鎖利（4 檔持股 / 水位 34.28%）</div>
+          </div>
+          <div class="rounded-lg bg-slate-950/70 p-3">
+            <div class="text-slate-400">成立以來累積報酬 / NAV</div>
+            <div id="tfFundStat" class="tabular-nums mt-1 text-sm font-bold text-slate-200">0.00% (NT$5,000,000)</div>
+          </div>
+          <div class="rounded-lg bg-slate-950/70 p-3">
+            <div class="text-slate-400">大盤環境狀態 (2026-11-27)</div>
+            <div class="mt-1 text-sm font-semibold text-slate-200">兆元換手連4紅・加權 41,540.04 (+1.02%)</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Middle Overview Grid: Core Holdings Allocation (Pie + Bars) + Tomorrow Quick Plan -->
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <!-- Core Holdings Allocation with Pie Chart -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 lg:col-span-7">
+          <div class="mb-4 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white">核心持股權重配置（<span id="overviewHoldingsCount">0</span> 檔持股 + 現金）</h3>
+            <button type="button" data-goto="holdings" class="text-xs font-medium text-sky-400 hover:text-sky-300">檢視持股明細 →</button>
+          </div>
+          <div class="grid grid-cols-1 items-center gap-5 sm:grid-cols-12">
+            <div class="relative h-56 w-full sm:col-span-5">
+              <canvas id="overviewPieChart"></canvas>
+            </div>
+            <div id="overviewWeightBars" class="space-y-3 sm:col-span-7"></div>
+          </div>
+        </div>
+
+        <!-- Tomorrow Action Plan Quick Card -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 lg:col-span-5">
+          <div class="mb-4 flex items-center justify-between">
+            <h3 class="text-sm font-bold text-white">明日 (12/02 週三) 盤前限價單初擬預告</h3>
+            <button type="button" data-goto="journal" class="text-xs font-medium text-sky-400 hover:text-sky-300">完整盤面與策略 →</button>
+          </div>
+          <div class="space-y-2.5 text-xs">
+            <div class="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-amber-200">
+              <strong class="font-semibold">v1.3 強弱分流進化：</strong>今日事欣科 118.5 逢高減半實現 +NT$34,102 (+16.87%)、健策續創收盤高 5,305 (+7.13%)；針對奇鋐與金像電尾盤開高走低，明日導入「首日破低觀察防線」，優先將資金配置於收高創高強勢股。
+            </div>
+            <div id="overviewTomorrowList" class="space-y-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Daily History Ledger Table + Copy to Clipboard -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h3 class="text-base font-bold text-white">每日 NAV 與資金歷史追蹤表 (Daily Ledger)</h3>
+            <p class="text-xs text-slate-400">記錄每日總資產 (NAV)、當日損益、持股水位與當日交易成本，支援一鍵複製貼上至 Excel / Google Sheets。</p>
+          </div>
+          <button id="copyLedgerBtn" type="button" class="inline-flex items-center gap-1.5 rounded-lg border border-sky-500/40 bg-sky-500/10 px-3 py-1.5 text-xs font-semibold text-sky-300 transition hover:bg-sky-500/20">
+            <i data-lucide="clipboard-copy" class="h-3.5 w-3.5"></i>
+            <span>複製表格到剪貼簿</span>
+          </button>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+                <th class="pb-2.5 pr-3">日期</th>
+                <th class="pb-2.5 pr-3 text-right">每日 NAV (總資產)</th>
+                <th class="pb-2.5 pr-3 text-right">每日損益 (NT$)</th>
+                <th class="pb-2.5 pr-3 text-right">每日報酬率</th>
+                <th class="pb-2.5 pr-3 text-right">累積報酬率</th>
+                <th class="pb-2.5 pr-3 text-right">持股水位</th>
+                <th class="pb-2.5 pr-3 text-right">現金餘額</th>
+                <th class="pb-2.5 text-right">每日交易成本</th>
+              </tr>
+            </thead>
+            <tbody id="dailyLedgerBody" class="divide-y divide-slate-800/70 tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: HOLDINGS & DAILY POSITION CHANGES (WITH HISTORICAL DATE REPLAY) -->
+    <section id="tab-holdings" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <!-- Holdings Table -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 lg:col-span-8">
+          <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-base font-bold text-white">持股明細快照 (Holdings Snapshot)</h2>
+                <span id="holdingsSnapshotBadge" class="rounded-full bg-sky-500/15 px-2.5 py-0.5 text-[11px] font-medium text-sky-300">最新：2026-11-27</span>
+              </div>
+              <p class="mt-0.5 text-xs text-slate-400">可切換日期依買賣紀錄回溯歷史任一交易日的持股部位、買進日期與較前日增減（獲利綠色 / 損失紅色）。</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="flex items-center gap-1.5 rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1">
+                <i data-lucide="history" class="h-3.5 w-3.5 text-sky-400"></i>
+                <label for="holdingsDateSelect" class="text-[11px] text-slate-400">回溯日期</label>
+                <select id="holdingsDateSelect" class="bg-transparent text-xs font-semibold text-sky-300 focus:outline-none"></select>
+              </div>
+              <select id="sectorFilter" class="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-500 focus:outline-none">
+                <option value="ALL">全部產業</option>
+              </select>
+              <select id="holdingsSort" class="rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1.5 text-xs text-slate-200 focus:border-sky-500 focus:outline-none">
+                <option value="weight">依權重由高到低</option>
+                <option value="pnlPct">依報酬率由高到低</option>
+                <option value="mv">依市值由高到低</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+              <thead>
+                <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+                  <th class="pb-2.5 pr-3">代號 / 名稱</th>
+                  <th class="pb-2.5 pr-3">產業題材</th>
+                  <th class="pb-2.5 pr-3">買進日期</th>
+                  <th class="pb-2.5 pr-3 text-right">股數</th>
+                  <th class="pb-2.5 pr-3 text-right">較前日異動</th>
+                  <th class="pb-2.5 pr-3 text-right">均價</th>
+                  <th class="pb-2.5 pr-3 text-right">收盤價</th>
+                  <th class="pb-2.5 pr-3 text-right">市值 (NT$)</th>
+                  <th class="pb-2.5 pr-3 text-right">權重</th>
+                  <th class="pb-2.5 text-right">未實現損益</th>
+                </tr>
+              </thead>
+              <tbody id="holdingsTableBody" class="divide-y divide-slate-800/70 tabular-nums"></tbody>
+              <tfoot id="holdingsTableFoot" class="border-t border-slate-700 font-semibold text-white tabular-nums"></tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- Allocation Doughnut -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 lg:col-span-4">
+          <h3 class="mb-1 text-sm font-bold text-white">當日資產權重分佈</h3>
+          <p id="allocDateSubtitle" class="mb-4 text-xs text-slate-400">快照日期：2026-11-27（含現金水位）</p>
+          <div class="relative h-60 w-full">
+            <canvas id="allocChart"></canvas>
+          </div>
+          <div id="allocLegend" class="mt-4 grid grid-cols-1 gap-2 text-xs"></div>
+        </div>
+      </div>
+
+      <!-- Daily Position Changes / Trade Log -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-white">每日部位異動與買賣紀錄 (Daily Trade Log)</h2>
+            <p class="text-xs text-slate-400">成交價必須落於當日盤中 [最低價, 最高價] 且取設定區間最差價；未觸價者標記「未成交」納入檢討。</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" data-tfilter="ALL" class="filter-btn active rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs text-slate-300">全部</button>
+            <button type="button" data-tfilter="BUY" class="filter-btn rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs text-slate-300">買進 BUY</button>
+            <button type="button" data-tfilter="SELL" class="filter-btn rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs text-slate-300">賣出 SELL</button>
+            <button type="button" data-tfilter="MISSED" class="filter-btn rounded-lg border border-slate-700 bg-slate-950 px-2.5 py-1 text-xs text-slate-300">未成交 MISSED</button>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+                <th class="pb-2.5 pr-3">日期</th>
+                <th class="pb-2.5 pr-3">動作 / 狀態</th>
+                <th class="pb-2.5 pr-3">標的</th>
+                <th class="pb-2.5 pr-3 text-right">目標區間</th>
+                <th class="pb-2.5 pr-3 text-right">當日高低點</th>
+                <th class="pb-2.5 pr-3 text-right">保守成交價</th>
+                <th class="pb-2.5 pr-3 text-right">股數</th>
+                <th class="pb-2.5 pr-3 text-right">手續費 / 稅</th>
+                <th class="pb-2.5 text-right">淨現金異動</th>
+              </tr>
+            </thead>
+            <tbody id="tradesTableBody" class="divide-y divide-slate-800/70 tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: MARKET ANALYSIS, SELF-CRITIQUE & TOMORROW STRATEGY -->
+    <section id="tab-journal" class="tab-panel hidden space-y-6">
+      <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-800 bg-slate-900/80 px-4 py-3">
+        <div class="flex items-center gap-2 text-sm font-semibold text-white">
+          <i data-lucide="calendar" class="h-4 w-4 text-sky-400"></i>
+          <span>交易日誌檢視：</span>
+          <select id="journalDateSelect" class="rounded-lg border border-slate-700 bg-slate-950 px-3 py-1 text-xs text-sky-300 focus:border-sky-500 focus:outline-none"></select>
+        </div>
+        <span class="rounded-full bg-slate-800 px-3 py-1 text-xs text-slate-300">每日收盤後更新・強制記錄檢討與明日掛單</span>
+      </div>
+
+      <!-- Macro & Global Market Pulse Strip -->
+      <div id="macroPulseGrid" class="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6"></div>
+
+      <div class="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <!-- Market Recap -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
+          <div class="mb-3 flex items-center gap-2">
+            <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-sky-500/15 text-sky-400"><i data-lucide="bar-chart-3" class="h-4 w-4"></i></span>
+            <h3 class="text-sm font-bold text-white">一、當日盤面與籌碼分析</h3>
+          </div>
+          <div id="journalMarketHtml" class="space-y-2.5 text-xs leading-relaxed text-slate-300"></div>
+        </div>
+
+        <!-- Daily Self-Critique -->
+        <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
+          <div class="mb-3 flex items-center gap-2">
+            <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-amber-500/15 text-amber-400"><i data-lucide="microscope" class="h-4 w-4"></i></span>
+            <h3 class="text-sm font-bold text-white">二、每日自我檢討與策略進化</h3>
+          </div>
+          <div id="journalCritiqueHtml" class="space-y-2.5 text-xs leading-relaxed text-slate-300"></div>
+        </div>
+      </div>
+
+      <!-- Next Day Action Plan -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <span class="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-500/15 text-emerald-400"><i data-lucide="crosshair" class="h-4 w-4"></i></span>
+            <div>
+              <h3 class="text-sm font-bold text-white">三、明日初擬操作方向與參考限價單 (2026-12-02 週三，明早07:30定案)</h3>
+              <p class="text-xs text-slate-400">明日收盤後將以此表的「目標區間」與實際盤中高低點比對，取最差價判定成交；未落入區間則記為「未成交」並檢討。</p>
+            </div>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+                <th class="pb-2.5 pr-3">標的</th>
+                <th class="pb-2.5 pr-3">策略動作</th>
+                <th class="pb-2.5 pr-3 text-right">目標掛單區間</th>
+                <th class="pb-2.5 pr-3 text-right">預計股數</th>
+                <th class="pb-2.5 pr-3 text-right">防守停損價</th>
+                <th class="pb-2.5">觸發條件與理由</th>
+              </tr>
+            </thead>
+            <tbody id="tomorrowPlanBody" class="divide-y divide-slate-800/70 tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: SCREENER & EVOLUTION LOG -->
+    <section id="tab-screener" class="tab-panel hidden space-y-6">
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
+        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-white">五維度選股雷達 (TWSE 上市候選池・技術動能檢核)</h2>
+            <p class="text-xs text-slate-400">基於 2026-11-27 真實收盤與 10 月營收數據；因 11 月中旬大盤急殺，同步呈現「嚴格版 52W 高點 85% 門檻」與「反彈期領漲強度」。</p>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left text-xs">
+            <thead>
+              <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400">
+                <th class="pb-2.5 pr-3">代號 / 名稱</th>
+                <th class="pb-2.5 pr-3">狀態</th>
+                <th class="pb-2.5 pr-3 text-right">11/27 收盤</th>
+                <th class="pb-2.5 pr-3 text-right">距52W低點 (≥1.75x)</th>
+                <th class="pb-2.5 pr-3 text-right">距52W高點 (≥85%)</th>
+                <th class="pb-2.5 pr-3 text-right">10月營收 YoY</th>
+                <th class="pb-2.5 pr-3">籌碼 / 題材亮點</th>
+                <th class="pb-2.5 text-right">綜合評分</th>
+              </tr>
+            </thead>
+            <tbody id="screenerTableBody" class="divide-y divide-slate-800/70 tabular-nums"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Strategy Evolution Log -->
+      <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
+        <h3 class="mb-4 text-sm font-bold text-white">策略版本進化日誌 (Strategy Self-Evolution Log)</h3>
+        <div class="space-y-3 text-xs">
+          <div class="rounded-xl border border-sky-500/30 bg-sky-500/5 p-4">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sky-300">v1.3 限價低接防開高走低過濾器 (2026-12-01 盤後覆盤進化)</span>
+              <span class="rounded bg-sky-500/20 px-2 py-0.5 text-[11px] text-sky-300">Active</span>
+            </div>
+            <p class="mt-2 leading-relaxed text-slate-300">
+              <strong>觸發原因：</strong>12/01 大盤早盤大漲逾千點攻上 42,291 點，午後卻隨權值股獲利了結壓回逾 750 點收 41,540 點。今早鎖定的 6 筆限價單中，<strong>4916 事欣科</strong>完美於高檔 118.5 元（最高 120.0 元）減碼一半實現 +NT$34,102 (+16.87%)；但平盤下限價低接的 <strong>3017 奇鋐 (@3,000)</strong> 與 <strong>2368 金像電 (@1,005)</strong> 都在午後大盤殺尾盤時觸價成交並收在當日最低點附近（分別收 2,900 與 989），而真正收高的 <strong>1560 中砂 (低 720 ＞ 限價 712)、2383 台光電 (低 4,010 ＞ 限價 3,920)、3037 欣興 (低 743 ＞ 限價 702)</strong> 反而未觸價。<br />
+              <strong>進化規則：</strong>驗證了「盤中由紅翻黑觸及平盤下限價買單」容易面臨逆向選擇（買到當日轉弱股，錯過當日強勢股）。自 v1.3 起：① <strong>新建倉限價單優先鎖定「前日收紅且當日守穩平盤上」之強勢突破股</strong>；② <strong>對當日開高走低收最低之新進持股（奇鋐、金像電），隔日嚴禁向下攤平</strong>，必須重新站回買進成本價之上才確認洗盤結束，若跌破防守停損價則紀律換股至台光電、中砂或聯發科。
+            </p>
+          </div>
+          <div class="rounded-xl border border-emerald-500/30 bg-emerald-500/5 p-4">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-emerald-300">v1.2 強勢突破雙軌掛單機制 (2026-11-30 盤後覆盤進化)</span>
+              <span class="rounded bg-emerald-500/20 px-2 py-0.5 text-[11px] text-emerald-300">Active</span>
+            </div>
+            <p class="mt-2 leading-relaxed text-slate-300">
+              <strong>觸發原因：</strong>11/30 台股狂飆 +1,811.47 點 (+4.61%)、外資終止連 10 賣轉買 +342.87 億元。今早雖已將 4 檔 AI 股掛單上緣上調至前收 +1.3%~+2.0%，但中砂、台光電、華通直接跳空 +4.3%~+7.2% 開出並直奔漲停，奇鋐亦跳空 +4.3% 未回補，導致 6 筆掛單僅成交 2 筆（健策 @ 4,950、事欣科 @ 101.0），持股水位僅 18.95%，雖單日淨賺 +NT$59,617 (+1.19%)，但因現金高達 81.05% 而落後台積電單日 +4.59%。<br />
+              <strong>進化規則：</strong>當「三大法人同步轉買超 ＞ 300 億元 且 大盤單日帶量突破月線」確認多頭反攻時，隔日掛單啟動<strong>「雙軌制」</strong>：① <strong>核心回測單</strong>（承接漲停或長紅棒半分位～平盤下 -1.5%）；② <strong>動能突破追價單</strong>（針對前日跳空未買到且基本面頂尖之領頭羊，允許將掛單上緣設於前收 +2.0%～+2.5% 內分批建倉，同時以「50% 成本價利潤墊」保護已獲利部位）。
+            </p>
+          </div>
+          <div class="rounded-xl border border-sky-500/30 bg-sky-500/5 p-4">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sky-300">v1.1 修正反彈期規則補丁 (2026-11-27 盤前啟動檢視)</span>
+              <span class="rounded bg-sky-500/20 px-2 py-0.5 text-[11px] text-sky-300">Active</span>
+            </div>
+            <p class="mt-2 leading-relaxed text-slate-300">
+              <strong>觸發原因：</strong>11月下旬台股歷經限空令 3.0 與單日重挫 1,926 點洗禮，實測 15 檔上市主流 AI 強勢股，幾乎沒有任何一檔同時滿足「距 52W 高點 15% 以內」與「均線多頭排列」。若死守原條件，首批建倉將幾乎空手或過度集中於防禦股。<br />
+              <strong>進化規則：</strong>當大盤處於「急跌後重站 5/10 日線反彈初期」，啟動 <strong>Regime Buffer</strong>：首批掛單總水位控制在 60% 左右、保留 40% 現金因應 11/30 MSCI 尾盤波動；優先從「52W 低點 ≥ 2.0 倍 ＋ 10月營收高成長 ＋ 投信／法說強催動」標的切入，並嚴設回測承接區間。
+            </p>
+          </div>
+          <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-slate-200">v1.0 初始架構建立 (2026-11-27 Day 0)</span>
+              <span class="rounded bg-slate-800 px-2 py-0.5 text-[11px] text-slate-400">Baseline</span>
+            </div>
+            <p class="mt-2 leading-relaxed text-slate-400">
+              確立 500 萬初始資金、限 TWSE 上市股、手續費 3 折 (0.04275%)、賣出證交稅 0.3%、前日預設掛單區間取最差價成交之紀律；以五維度（營收動能、技術動能、籌碼面、新聞題材、社群輿情）為每日選股核心，2026-11-27 為 Day 0 分析日，預計 2026-11-30 執行首批掛單。
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // GROUNDED DAY-0 INITIAL STATE (2026-11-27 — ANALYSIS DAY, ZERO TRADES YET)
+    // =========================================================================
+    const INITIAL_STATE = {
+      meta: {
+        fundName: "台股主動動能AI策略",
+        version: "v1.3",
+        asOfDate: "2026-12-01",
+        initialCapital: 5000000,
+        benchmarkTicker: "2330",
+        benchmarkName: "台積電",
+        benchmarkInceptionPrice: 2180,
+        benchmarkCurrentPrice: 2280
+      },
+      // Chronological / latest-first trade log — used by reconstructPortfolioAtDate() for historical holdings replay!
+      trades: [
+        {
+          date: "2026-12-01",
+          action: "SELL",
+          status: "FILLED",
+          ticker: "4916",
+          name: "事欣科",
+          sector: "航太衛星軍工",
+          revYoY: "航太衛星",
+          targetRange: "限價 118.5",
+          dayRange: "111.5–120.0",
+          fillPrice: 118.5,
+          shares: 2000,
+          fee: 101,
+          tax: 711,
+          netCash: 236188,
+          note: "盤前鎖定限價118.5賣出一半(2,000股)，早盤衝上120.0順利成交鎖利，單筆已實現獲利+NT$34,102 (+16.87%)，尾盤壓回收116.5"
+        },
+        {
+          date: "2026-12-01",
+          action: "BUY",
+          status: "FILLED",
+          ticker: "3017",
+          name: "奇鋐",
+          sector: "AI 液冷散熱",
+          revYoY: "+34.35%",
+          targetRange: "限價 3,000.0",
+          dayRange: "2,900–3,060",
+          fillPrice: 3000.0,
+          shares: 200,
+          fee: 256,
+          tax: 0,
+          netCash: -600256,
+          note: "盤前鎖定限價3,000低接，早盤衝3,060後午後隨大盤震盪壓回最低2,900觸價成交，終場收2,900 (-3.97%)"
+        },
+        {
+          date: "2026-12-01",
+          action: "BUY",
+          status: "FILLED",
+          ticker: "2368",
+          name: "金像電",
+          sector: "AI 伺服器PCB",
+          revYoY: "+76.18%",
+          targetRange: "限價 1,005.0",
+          dayRange: "987–1,050",
+          fillPrice: 1005.0,
+          shares: 400,
+          fee: 171,
+          tax: 0,
+          netCash: -402171,
+          note: "盤前鎖定限價1,005卡位千金支撐，早盤衝1,050後尾盤壓回至最低987觸價成交，終場收989 (-3.04%)"
+        },
+        {
+          date: "2026-12-01",
+          action: "BUY",
+          status: "MISSED",
+          ticker: "1560",
+          name: "中砂",
+          sector: "半導體耗材",
+          revYoY: "+30.92%",
+          targetRange: "限價 712.0",
+          dayRange: "720–789",
+          fillPrice: 0,
+          shares: 800,
+          fee: 0,
+          tax: 0,
+          netCash: 0,
+          note: "盤前限價712.0，今日平盤720開出即為全日最低價（差8元未觸價），盤中最高衝789、終場大漲+5.56%收760"
+        },
+        {
+          date: "2026-12-01",
+          action: "BUY",
+          status: "MISSED",
+          ticker: "2383",
+          name: "台光電",
+          sector: "AI 伺服器CCL",
+          revYoY: "+203.08%",
+          targetRange: "限價 3,920.0",
+          dayRange: "4,010–4,360",
+          fillPrice: 0,
+          shares: 150,
+          fee: 0,
+          tax: 0,
+          netCash: 0,
+          note: "盤前限價3,920.0，今日直接以漲停4,360開出，盤中最低4,010（差90元未觸價），終場續漲+4.67%收4,150"
+        },
+        {
+          date: "2026-12-01",
+          action: "BUY",
+          status: "MISSED",
+          ticker: "3037",
+          name: "欣興",
+          sector: "高階ABF載板",
+          revYoY: "+67.62%",
+          targetRange: "限價 702.0",
+          dayRange: "743–781",
+          fillPrice: 0,
+          shares: 600,
+          fee: 0,
+          tax: 0,
+          netCash: 0,
+          note: "盤前限價702.0，今日跳空769開出、最低743，隨後強鎖第2根漲停781（逾1.2萬張排隊），未觸價踏空"
+        },
+        {
+          date: "2026-11-30",
+          action: "BUY",
+          status: "FILLED",
+          ticker: "3653",
+          name: "健策",
+          sector: "AI 晶片散熱",
+          revYoY: "+80.68%",
+          targetRange: "4,780–4,950",
+          dayRange: "4,880–5,315",
+          fillPrice: 4950.0,
+          shares: 100,
+          fee: 211,
+          tax: 0,
+          netCash: -495211,
+          note: "開高5,200後早盤一度洗盤回測4,880觸及區間，取交集最差價4,950成交，終場收5,210 (+6.65%)"
+        },
+        {
+          date: "2026-11-30",
+          action: "BUY",
+          status: "FILLED",
+          ticker: "4916",
+          name: "事欣科",
+          sector: "航太衛星軍工",
+          revYoY: "航太衛星",
+          targetRange: "96.0–101.0",
+          dayRange: "99.8–109.5",
+          fillPrice: 101.0,
+          shares: 4000,
+          fee: 172,
+          tax: 0,
+          netCash: -404172,
+          note: "平盤99.9開出回測99.8後急拉鎖漲停109.5，取目標上緣最差價101.0成交，當日現賺+8.37%"
+        },
+        {
+          date: "2026-11-30",
+          action: "BUY",
+          status: "MISSED",
+          ticker: "1560",
+          name: "中砂",
+          sector: "半導體耗材",
+          revYoY: "+30.92%",
+          targetRange: "645–668",
+          dayRange: "681–720",
+          fillPrice: 0,
+          shares: 800,
+          fee: 0,
+          tax: 0,
+          netCash: 0,
+          note: "直接跳空683開出（最低681高於目標上緣668達13元），終場鎖漲停720，未觸價踏空"
+        },
+        {
+          date: "2026-11-30",
+          action: "BUY",
+          status: "MISSED",
+          ticker: "3017",
+          name: "奇鋐",
+          sector: "AI 液冷散熱",
+          revYoY: "+34.35%",
+          targetRange: "2,760–2,850",
+          dayRange: "2,870–3,055",
+          fillPrice: 0,
+          shares: 200,
+          fee: 0,
+          tax: 0,
+          netCash: 0,
+          note: "跳空2,925開出，盤中最低2,870距目標上緣2,850僅差20元(0.7%)，終場大漲收3,020"
+        },
+        {
+          date: "2026-11-30",
+          action: "BUY",
+          status: "MISSED",
+          ticker: "2383",
+          name: "台光電",
+          sector: "AI 伺服器CCL",
+          revYoY: "+203.08%",
+          targetRange: "3,520–3,640",
+          dayRange: "3,765–3,965",
+          fillPrice: 0,
+          shares: 150,
+          fee: 0,
+          tax: 0,
+          netCash: 0,
+          note: "跳空3,865(+7.2%)開出，最低3,765高於上緣125元，終場鎖漲停3,965，未觸價踏空"
+        },
+        {
+          date: "2026-11-30",
+          action: "BUY",
+          status: "MISSED",
+          ticker: "2313",
+          name: "華通",
+          sector: "低軌衛星PCB",
+          revYoY: "+24.74%",
+          targetRange: "178.0–186.0",
+          dayRange: "191.0–202.5",
+          fillPrice: 0,
+          shares: 2500,
+          fee: 0,
+          tax: 0,
+          netCash: 0,
+          note: "跳空193.0開出（最低191.0高於目標上緣5元），連兩日攻上漲停202.5，未觸價踏空"
+        }
+      ],
+      // Daily close prices per date for accurate historical mark-to-market replay
+      dailyPrices: {
+        "2026-11-27": {
+          "1560": 655, "3017": 2805, "3653": 4885, "2383": 3605, "2313": 184.5, "4916": 99.9, "2603": 249, "2368": 929, "3665": 1680, "3037": 646
+        },
+        "2026-11-30": {
+          "1560": 720, "3017": 3020, "3653": 5210, "2383": 3965, "2313": 202.5, "4916": 109.5, "2603": 254.5, "2368": 1020, "3665": 1825, "3037": 710, "3711": 563, "2408": 338.5
+        },
+        "2026-12-01": {
+          "1560": 760, "3017": 2900, "3653": 5305, "2383": 4150, "2313": 222.5, "4916": 116.5, "2603": 254.5, "2368": 989, "3665": 1825, "3037": 781, "3711": 571, "2408": 369, "2454": 4160, "2360": 1290
+        }
+      },
+      // Daily Ledger & NAV (= Total AUM in TWD) history
+      dailyLedger: [
+        {
+          date: "2026-11-27",
+          nav: 5000000,
+          dailyPnl: 0,
+          dailyPct: 0.00,
+          cumPct: 0.00,
+          investedPct: 0.00,
+          cash: 5000000,
+          dailyCost: 0,
+          tsmc: 2180
+        },
+        {
+          date: "2026-11-30",
+          nav: 5059617,
+          dailyPnl: 59617,
+          dailyPct: 1.19,
+          cumPct: 1.19,
+          investedPct: 18.95,
+          cash: 4100617,
+          dailyCost: 383,
+          tsmc: 2280
+        },
+        {
+          date: "2026-12-01",
+          nav: 5073478,
+          dailyPnl: 13861,
+          dailyPct: 0.27,
+          cumPct: 1.47,
+          investedPct: 34.28,
+          cash: 3334378,
+          dailyCost: 1239,
+          tsmc: 2280
+        }
+      ],
+      screenerPool: [
+        { ticker: "4916", name: "事欣科", status: "持有中",   close: 116.5, l52: 46.0,  h52: 127.5,  revYoY: "航太衛星", chipNote: "今日 118.5 減半實現 +16.87%，餘 2,000 股收 116.5 達 52W 高點 91.4%！", score: 92 },
+        { ticker: "3653", name: "健策",   status: "持有中",   close: 5305,  l52: 2300,  h52: 7440,   revYoY: "+80.68%", chipNote: "今日最高衝 5,620、收 5,305 (+1.82%)，帳面未實現獲利擴大至 +7.13%", score: 91 },
+        { ticker: "1560", name: "中砂",   status: "明日鎖定", close: 760,   l52: 316.5, h52: 1060,   revYoY: "+30.92%", chipNote: "今日最低 720 差 8 元未買到、收 760 (+5.56%)，投信鎖碼＋2nm 鑽石碟", score: 90 },
+        { ticker: "2383", name: "台光電", status: "明日鎖定", close: 4150,  l52: 1405,  h52: 6470,   revYoY: "+203.08%", chipNote: "早盤觸漲停 4,360、終場續漲 +4.67% 收 4,150，10月營收年增 203% 龍頭", score: 90 },
+        { ticker: "2454", name: "聯發科", status: "明日鎖定", close: 4160,  l52: 1380,  h52: 5480,   revYoY: "AI ASIC", chipNote: "今日大漲 +4.13% 收 4,160 領軍大盤，擬投入 450 億擴 AI ASIC 業務", score: 88 },
+        { ticker: "3037", name: "欣興",   status: "觀察回測", close: 781,   l52: 190,   h52: 1420,   revYoY: "+67.62%", chipNote: "連兩日漲停收 781（逾 1.2 萬張排隊），ABF 缺口看至 2028 年，等開板回測", score: 87 },
+        { ticker: "2313", name: "華通",   status: "觀察回測", close: 222.5, l52: 81.43, h52: 303.74, revYoY: "+24.74%", chipNote: "連三日亮燈漲停收 222.5，低軌衛星＋PCB 主流，惟短線乖離大不追高", score: 86 },
+        { ticker: "3711", name: "日月光投控", status: "觀察備選", close: 571, l52: 219.5, h52: 765,   revYoY: "CoWoS封測", chipNote: "今日續漲 +1.42% 收 571（最高 595），距 52W 高點 74.6% 穩健墊高", score: 84 },
+        { ticker: "3017", name: "奇鋐",   status: "持有觀察", close: 2900,  l52: 1265,  h52: 3700,   revYoY: "+34.35%", chipNote: "今日 3,000 限價成交、尾盤壓回收 2,900 (-3.97%)，嚴守 2,780 停損不攤平", score: 81 },
+        { ticker: "2368", name: "金像電", status: "持有觀察", close: 989,   l52: 575,   h52: 1580,   revYoY: "+76.18%", chipNote: "今日 1,005 限價成交、尾盤壓回收 989 (-3.04%)，觀察明日能否重返千元", score: 80 }
+      ],
+      journals: [
+        {
+          date: "2026-12-01",
+          label: "2026-12-01 (二) 15:30 — Day 2 盤後結算（事欣科減半大賺16.8%・NAV創高勝台積電）",
+          macroPulse: [
+            { label: "加權指數 (TAIEX)", value: "41,540.04", sub: "+420.49 (+1.02%) ・ 量 1.01 兆元", tone: "pos" },
+            { label: "三大法人現貨", value: "+257.31 億", sub: "投信大買 +238.33 億 / 外資 +16.98 億", tone: "pos" },
+            { label: "櫃買指數 (OTC)", value: "317.46", sub: "+14.37 (+4.74%) ・ 中小型股噴出", tone: "pos" },
+            { label: "台積電 (2330) 表現", value: "2,280 (0.00%)", sub: "最高 2,335 尾盤壓回平盤 ・ 聯發科 +4.13%", tone: "neu" },
+            { label: "日韓股市 (12/01)", value: "日 +0.47% / 韓 +1.21%", sub: "日經 60,355.85 ・ KOSPI 5,284.58", tone: "pos" },
+            { label: "美股與本週事件", value: "費半 +2.74%", sub: "今晚黃仁勳眾院閉門會 ・ ISM 製造業 PMI", tone: "pos" }
+          ],
+          marketHtml: `
+            <p><strong class="text-white">兆元換手衝上 42,291 點、尾盤壓回仍連 4 紅：</strong>受美股費半續揚 +2.74% 與台積電 ADR +3.40% 激勵，台股 12 月首個交易日早盤狂飆逾 1,170 點、最高衝上 <strong class="text-white">42,291.20 點</strong>；惟連日急漲後午後獲利了結賣壓湧現，台積電 (2330) 由最高 2,335 元壓回收平盤 2,280 元 (0.00%)，終場加權指數仍上漲 <span class="font-semibold text-emerald-400">+420.49 點 (+1.02%) 收 41,540.04 點</span>，成交值破兆達 <strong class="text-white">1.01 兆元 (10,106.60 億元)</strong>。中小型股表現更猛，櫃買指數大漲 <span class="text-emerald-400">+14.37 點 (+4.74%) 收 317.46 點</span>。</p>
+            <p><strong class="text-white">投信狂買 238.33 億領軍、三大法人連 2 買：</strong>集中市場三大法人合計續買超 <span class="font-semibold text-emerald-400">+257.31 億元</span>——其中<strong class="text-emerald-400">投信大手筆加碼 +238.33 億元</strong>成為最大推手，外資及陸資小幅續買 +16.98 億元（連 2 買），自營商合計買超 +2.00 億元（避險 +13.34 億、自行 -11.34 億）。匯市新台幣維持於 32.88～32.90 元附近震盪；期貨面則需留意早盤衝高後的高檔震盪洗盤（盤中高低差達 1,172.63 點）。</p>
+            <p><strong class="text-white">盤面主流與國際市場 (美／日／韓)：</strong>今日資金高度集中於 <strong class="text-emerald-400">PCB／ABF 載板與玻纖布</strong>（欣興 781、華通 222.5、台玻 68.2、富喬 124.5 全面鎖漲停，台光電續漲 +4.67% 收 4,150）、<strong class="text-emerald-400">低軌衛星</strong>及<strong class="text-emerald-400">機器人／量測設備</strong>（致茂漲停 1,290），權值股由聯發科 (+4.13% 收 4,160) 領軍。亞股方面，<span class="text-emerald-400">日經 225 收漲 +0.47% (60,355.85)</span>、<span class="text-emerald-400">韓國 KOSPI 收漲 +1.21% (5,284.58)</span>（南韓 11 月出口年增 100.2%）。今晚美股聚焦黃仁勳眾議院閉門會談與美國 11 月 ISM 製造業 PMI。</p>
+          `,
+          critiqueHtml: `
+            <p><strong class="text-emerald-400">1. 盤前限價單嚴格結算 — 事欣科精準高賣鎖利、單日再勝台積電 (+NT$13,861 / +0.27% vs 2330 0.00%)：</strong>嚴格依據今早 07:30 鎖定之 6 筆限價單核對今日盤中高低點，<strong>成交 3 筆（1 賣 2 買）、未成交 3 筆</strong>：<br />
+            ・<strong class="text-white">4916 事欣科 (限價賣出 2,000 股 @ 118.5 元成交)：</strong>今日盤中最高衝上 120.0 元（≥ 限價 118.5 元），順利於高檔減碼一半鎖利！扣除 3 折手續費 101 元與證交稅 711 元，收回淨現金 NT$236,188，<strong>單筆已實現獲利高達 <span class="text-emerald-400">+NT$34,102 (+16.87%)</span></strong>；剩餘 2,000 股收 116.5 元（未實現仍賺 <span class="text-emerald-400">+NT$30,914 / +15.30%</span>），且收盤達 52 週高點 91.4%！<br />
+            ・<strong class="text-white">3653 健策 (續抱 100 股)：</strong>早盤一度狂飆至 5,620 元，終場收 5,305 元 (+1.82%)，未實現獲利擴大至 <span class="text-emerald-400">+NT$35,289 (+7.13%)</span>。<br />
+            ・<strong class="text-white">3017 奇鋐 (@3,000 買進 200 股) &amp; 2368 金像電 (@1,005 買進 400 股)：</strong>兩檔早盤分別衝高至 3,060 元與 1,050 元，午後隨大盤獲利回吐下殺觸及限價成交，終場分別收在 2,900 元（未實現 <span class="text-rose-400">-NT$20,256 / -3.37%</span>）與 989 元（未實現 <span class="text-rose-400">-NT$6,571 / -1.63%</span>）。憑藉事欣科與健策的強勁獲利，今日總資產 NAV 續創高至 <strong class="text-white">NT$5,073,478 (+1.47%)</strong>，在台積電收平盤 (0.00%) 之日追回 0.27% 超額報酬！</p>
+            <p><strong class="text-amber-300">2. 「平盤下限價低接」逆向選擇之深度檢討：</strong>今日我們設在平盤下的 5 筆限價買單中，真正強勢收高的大牛股——<strong class="text-white">1560 中砂</strong>（限價 712 vs 最低 720 差 8 元，最高 789、收 760 +5.56%）、<strong class="text-white">2383 台光電</strong>（限價 3,920 vs 最低 4,010，最高漲停 4,360、收 4,150 +4.67%）、<strong class="text-white">3037 欣興</strong>（限價 702 vs 最低 743，收漲停 781）全數沒跌到限價；反而是盤中轉弱開高走低的奇鋐與金像電往下觸價成交。這正是量化交易著名的<strong>「限價買單逆向選擇（Adverse Selection）」</strong>。</p>
+            <p><strong class="text-sky-300">3. v1.3 策略進化（強弱分流與不攤平鐵律）：</strong>① 對今日收最低的<strong>奇鋐 (2,900)</strong> 與<strong>金像電 (989)</strong> 明日列為留校察看，<strong>絕不向下攤平</strong>，若反彈無力或跌破停損（2,780 / 925）立即砍倉；② 剩餘 65.72% 現金（約 333.4 萬）明日鎖定今日抗跌收高的真強者 <strong>1560 中砂、2383 台光電、2454 聯發科</strong>，將限價設定於今日收盤價附近（平盤～-0.8%）承接。</p>
+          `,
+          tomorrowPlan: [
+            { ticker: "1560", name: "中砂",   action: "初擬限價買進 BUY", range: "限價 755.0", shares: "800 股", stop: "705.0", reason: "今日最低 720 差 8 元未買到、終場逆勢大漲 +5.56% 收 760，明日設 755 (-0.66%) 限價單卡位" },
+            { ticker: "2383", name: "台光電", action: "初擬限價買進 BUY", range: "限價 4,120.0", shares: "150 股", stop: "3,850.0", reason: "今日早盤觸漲停 4,360、尾盤仍強漲 +4.67% 收 4,150，10月營收年增 203% 最強 CCL，設 4,120 承接" },
+            { ticker: "2454", name: "聯發科", action: "初擬限價買進 BUY", range: "限價 4,130.0", shares: "100 股", stop: "3,890.0", reason: "今日大漲 +4.13% 收 4,160 領軍大盤，擬投入 450 億擴 AI ASIC 且距 52W 高點 75.9%，盤中零股切入" },
+            { ticker: "3653", name: "健策",   action: "續抱 / 移動停利", range: "續抱 (100股)", shares: "0 股", stop: "5,050.0", reason: "成本 4,950 今日最高 5,620、收 5,305 (+7.13%)，防守停利線上移至 5,050 元確保獲利" },
+            { ticker: "4916", name: "事欣科", action: "續抱剩餘半倉", range: "限價 126.0 賣出", shares: "-1,000 股", stop: "108.0", reason: "今日已於 118.5 減半大賺 +16.87%，餘 2,000 股防守移至 108.0，若再衝高至 126.0 續減碼 1,000 股" },
+            { ticker: "3017", name: "奇鋐",   action: "留校察看 / 不攤平", range: "反彈 3,020 觀察", shares: "0 股", stop: "2,780.0", reason: "今日 3,000 成交卻收最低 2,900，依 v1.3 鐵律絕不攤平，明日須止跌守穩 2,850–2,900，破 2,780 停損" },
+            { ticker: "2368", name: "金像電", action: "留校察看 / 不攤平", range: "重返 1,000 觀察", shares: "0 股", stop: "925.0", reason: "今日 1,005 成交收 989，觀察投信買盤是否支撐明日重返千金關卡，破 925 紀律停損" }
+          ]
+        },
+        {
+          date: "2026-11-30",
+          label: "2026-11-30 (一) 15:30 — Day 1 盤後結算（大盤狂飆1,811點・2檔成交現賺近6萬）",
+          macroPulse: [
+            { label: "加權指數 (TAIEX)", value: "41,119.55", sub: "+1,811.47 (+4.61%) ・ 量 9,956 億", tone: "pos" },
+            { label: "三大法人現貨", value: "+528.82 億", sub: "外資 +342.87 億(終止連10賣) / 投信 +116 億", tone: "pos" },
+            { label: "櫃買指數 (OTC)", value: "303.09", sub: "+17.32 (+6.06%) ・ 84 檔上市漲停", tone: "pos" },
+            { label: "新台幣匯率", value: "32.89 附近", sub: "外資轉匯入 ・ 續守 33 元關卡", tone: "pos" },
+            { label: "日韓股市 (11/30)", value: "日 +2.32% / 韓 +6.21%", sub: "日經破 6 萬點 ・ 韓股觸發 Sidecar", tone: "pos" },
+            { label: "美股與本週事件", value: "費半 +4.69%", sub: "今晚 GTC DC 登場 ・ 週五非農數據", tone: "pos" }
+          ],
+          marketHtml: `
+            <p><strong class="text-white">台股狂飆 1,811 點收復 4 萬 1 與月線：</strong>受美股黑色星期五費半強彈 +4.69% 與選後買盤歸隊激勵，台股今日以 39,904.07 (+596 點) 跳空開高後一路狂飆，最高觸及 41,208.27 點，終場暴漲 <span class="font-semibold text-emerald-400">+1,811.47 點 (+4.61%) 收 41,119.55 點</span>（創史上第四大漲點），成交量放大至 <strong class="text-white">9,955.97 億元</strong>（其中 MSCI 生效最後一盤撮合爆出 2,714.66 億元，占全天 27%）。櫃買指數更狂飆 <span class="text-emerald-400">+6.06% 收 303.09 點</span>，集中市場高達 84 檔漲停。</p>
+            <p><strong class="text-white">外資終止連 10 賣、三大法人齊買 528.82 億：</strong>三大法人今日全面翻多，合計買超 <span class="font-semibold text-emerald-400">+528.82 億元</span>——<strong class="text-emerald-400">外資終止連 10 賣、單日回補 +342.87 億元</strong>，投信續買 <span class="text-emerald-400">+116.02 億元</span>，自營商買超 +69.93 億元。新台幣兌美元隨外資回補升抵 32.885～32.89 元區間，穩守 33 元大關；期貨面在現貨強彈逾 1,800 點軋空下，外資高檔避險空單面臨回補壓力。</p>
+            <p><strong class="text-white">國際市場 (美／日／韓)：</strong>亞太科技股上演史詩級共振，南韓因擴大股市安定基金，外資單日買超 2.9 兆韓元、SK 海力士暴漲 11.44%，推動 <span class="text-emerald-400">KOSPI 狂飆 +6.21% 收 5,221 點</span>（盤中觸發買方 Sidecar 暫停程式買單）；<span class="text-emerald-400">日經 225 大漲 +2.32% 收 60,070.75 點</span>重返 6 萬大關。今晚美股迎來輝達 GTC DC 與亞馬遜 AWS re:Invent 登場。</p>
+          `,
+          critiqueHtml: `
+            <p><strong class="text-emerald-400">1. 保守成交結算與首日戰果 (+NT$59,617 / +1.19%)：</strong>嚴格比對今早 07:30 微調區間與今日實際盤中高低點，6 筆掛單中<strong>成交 2 筆、未成交 (MISSED) 4 筆</strong>：<br />
+            ・<strong class="text-white">3653 健策 (成交 100 股 @ 4,950)：</strong>早盤開 5,200 後一度劇烈洗盤下探至最低 4,880 元，落入目標區間 4,780–4,950，依規取交集最差價 4,950 元成交（手續費 211 元），尾盤拉升收 5,210 元，單日帳面獲利 <span class="text-emerald-400">+NT$25,789 (+5.21%)</span>！<br />
+            ・<strong class="text-white">4916 事欣科 (成交 4,000 股 @ 101.0)：</strong>平盤 99.9 開出、最低 99.8 落入目標區間 96.0–101.0，取最差價 101.0 元成交（手續費 172 元），隨後直奔漲停 109.5 元鎖死，單日大賺 <span class="text-emerald-400">+NT$33,828 (+8.37%)</span>，且收盤價一舉站上 52 週高點的 <strong class="text-white">85.9%</strong>，正式通過嚴格版 Minervini 高點門檻！</p>
+            <p><strong class="text-rose-400">2. 四檔跳空未成交 (MISSED) 深度檢討：</strong>今日大盤出現罕見 +4.61% 暴漲，導致 <strong class="text-white">1560 中砂</strong>（開 683／低 681 &gt; 上緣 668，收漲停 720）、<strong class="text-white">3017 奇鋐</strong>（開 2,925／低 2,870 &gt; 上緣 2,850 僅差 20 元，收 3,020）、<strong class="text-white">2383 台光電</strong>（開 3,865／低 3,765 &gt; 上緣 3,640，收漲停 3,965）、<strong class="text-white">2313 華通</strong>（開 193／低 191 &gt; 上緣 186，收漲停 202.5）全數跳空未回補而踏空。雖然已進場的 2 檔平均大賺 +6.63%（遠勝台積電的 +4.59%），但因總持股水位僅 <strong class="text-white">18.95%</strong>（現金高達 81.05%），導致整體總資產 NAV 漲幅 (+1.19% 至 NT$5,059,617) 落後台積電單日漲幅 (+4.59%)。</p>
+            <p><strong class="text-sky-300">3. v1.2 策略進化（雙軌掛單補足水位）：</strong>為解決「多頭噴出日因不追高而倉位過低」的結構問題，明日 (12/01) 在 MSCI 生效後首日容易早盤分歧震盪之際，針對奇鋐、中砂、台光電、金像電與欣興啟動<strong>「強勢突破雙軌掛單」</strong>（將承接上緣設定於今日收盤價上方 +1.5%～+2.0% 內），目標將持股水位由 18.95% 推進至 55%～65%。</p>
+          `,
+          tomorrowPlan: [
+            { ticker: "3017", name: "奇鋐",   action: "突破補倉 BUY", range: "2,940 – 3,060", shares: "200 股", stop: "2,780", reason: "今日差 20 元飲恨未成交，收 3,020 已達 52W 高點 81.6%，明日於平盤上下(-2.6%～+1.3%)積極補倉" },
+            { ticker: "1560", name: "中砂",   action: "強勢補倉 BUY", range: "695 – 730", shares: "800 股", stop: "655", reason: "今日跳空鎖漲停 720，明日若開高震盪回測 730 (+1.4%) 以下分批承接" },
+            { ticker: "2383", name: "台光電", action: "強勢補倉 BUY", range: "3,820 – 4,020", shares: "150 股", stop: "3,600", reason: "今日鎖漲停 3,965，10月營收年增 203% 基本面最硬，允許於 4,020 (+1.4%) 內建倉" },
+            { ticker: "2368", name: "金像電", action: "突破新建倉 BUY", range: "985 – 1,035", shares: "400 股", stop: "925", reason: "投信連買後今日強攻漲停 1,020 重返千金，明日於 1,035 (+1.5%) 以下切入 AI PCB" },
+            { ticker: "3037", name: "欣興",   action: "回測新建倉 BUY", range: "685 – 715", shares: "600 股", stop: "645", reason: "今日一價鎖漲停 710，ABF 載板受惠 NPO 趨勢，明日回測 715 以下低接" },
+            { ticker: "3653", name: "健策",   action: "續抱 / 移動停利", range: "續抱 (100股)", shares: "0 股", stop: "4,880", reason: "成本 4,950 今日收 5,210 (+5.21%)，防守線上移至今日低點 4,880 續抱挑戰前高" },
+            { ticker: "4916", name: "事欣科", action: "續抱 / 逢高減碼", range: "118.0 – 120.0 減半", shares: "-2,000 股", stop: "101.5", reason: "成本 101.0 今日漲停 109.5 (+8.37%)，若明日再衝高近漲停 118–120 先獲利了結一半鎖住利潤，防守移至成本價之上" }
+          ]
+        },
+        {
+          date: "2026-11-27",
+          label: "2026-11-27 (五) — Day 0 策略啟動與盤後分析",
+          macroPulse: [
+            { label: "加權指數 (TAIEX)", value: "39,308.08", sub: "+156.27 (+0.40%) ・ 量 6,661 億", tone: "pos" },
+            { label: "三大法人現貨", value: "-213.04 億", sub: "外資 -296 億(連10賣) / 投信 +85 億", tone: "neg" },
+            { label: "新台幣匯率", value: "32.935", sub: "連 2 升 ・ 暫守 33 元關卡", tone: "pos" },
+            { label: "外資台指期淨額", value: "-106,275 口", sub: "高檔避險淨空單 (11/26 口數)", tone: "neg" },
+            { label: "日韓股市 (11/27)", value: "日 +2.11% / 韓 +4.34%", sub: "日經 58,711 ・ KOSPI 4,916", tone: "pos" },
+            { label: "美股動態", value: "感恩節休市", sub: "11/25 那指 -0.62% / 費半 -0.65%", tone: "neu" }
+          ],
+          marketHtml: `
+            <p><strong class="text-white">台股現貨與量能：</strong>台股今日開高後多空拉鋸，盤中一度回測 39,000 點，尾盤在權值股拉抬下翻紅，終場加權指數收 <span class="font-semibold text-emerald-400">39,308.08 點 (+156.27 / +0.40%)</span>，成交金額量縮至 6,660.69 億元，站穩 5 日線 (約 38,718) 與 10 日線 (約 38,938)；但上市跌多漲少，櫃買指數反跌 1.40% 收 285.77。</p>
+            <p><strong class="text-white">三大法人、匯率與台指期：</strong>集中市場三大法人合計賣超 <span class="text-rose-400">213.04 億元</span>（外資連 10 賣約 -296 億、自營商 -2 億、<span class="text-emerald-400">投信逆勢買超 +85 億</span>撐盤）；新台幣兌美元連 2 升收 <span class="text-emerald-400">32.935 元</span>，暫守 33 元大關。期貨面外資台指期未平倉淨空單維持高檔（11/26 達 <span class="text-rose-400">-106,275 口</span>），顯示外資避險心態未除。</p>
+            <p><strong class="text-white">國際市場 (美／日／韓)：</strong>美股 11/26 感恩節休市（前一日 11/25 那斯達克收 23,585.80、-0.62%，費半 -0.65%），今晚 11/27 黑色星期五提前於美東 13:00 收盤；亞股全面強彈，<span class="text-emerald-400">日經 225 大漲 +2.11% 收 58,711.11 點</span>，<span class="text-emerald-400">韓國 KOSPI 勁揚 +4.34% 收 4,915.68 點</span>（受穩市基金預期激勵）。</p>
+            <p><strong class="text-white">盤面族群與事件：</strong>SpaceX 百萬衛星題材引爆低軌衛星（華通、兆赫、事欣科亮燈漲停），石英元件與連接器（健策 +6.54%）反攻；矽智財 IP 與光學鏡頭偏弱。下週一 <strong class="text-amber-300">11/30 收盤後 MSCI 季度調整生效</strong>，需提防尾盤劇烈甩尾。</p>
+          `,
+          critiqueHtml: `
+            <p><strong class="text-amber-300">1. 啟動日實盤篩選檢討：</strong>今日為 Day 0 分析日，維持 100% 現金 (NT$5,000,000) 尚未進場。我們實測 15 檔上市主流強勢股，因 11 月中下旬剛歷經限空令 3.0 與暴跌 1,926 點，幾乎所有 AI 成長股均位於 52 週高點下方 25%~45%，無法同時通過嚴格版「距高點 15% 以內」與「均線多頭排列」。</p>
+            <p><strong class="text-sky-300">2. v1.1 反彈期調適規則 (Regime Buffer)：</strong>為避免空手錯失反彈主升段，同時尊重外資連 10 賣與 11/30 MSCI 調整風險，明日首批建倉上限設定為 <strong class="text-white">總資金約 60%（約 300 萬）</strong>、保留 40% 現金，優先挑選「距 52W 低點 ≥ 2 倍 + 10 月營收高成長 + 投信／法說強催動」標的。</p>
+            <p><strong class="text-emerald-400">3. 明日執行紀律預檢：</strong>明日 11/30 掛單全部採用「回測承接區間」，不盲目追開高；收盤後若當日高低點未落入設定區間，將如實記為「未成交 MISSED」並檢討掛單是否過於保守。</p>
+          `,
+          tomorrowPlan: [
+            { ticker: "1560", name: "中砂",   action: "首批建倉 BUY", range: "635 – 660", shares: "800 股", stop: "605", reason: "投信單日買超 944 張(投本比第一)，11/27 留上影線，等待 11/30 回測 660 以下承接" },
+            { ticker: "3017", name: "奇鋐",   action: "首批建倉 BUY", range: "2,740 – 2,820", shares: "200 股", stop: "2,600", reason: "10月營收 221 億連 3 月創高、距 52W 高點 75.8% 屬 AI 散熱最抗跌領頭羊" },
+            { ticker: "3653", name: "健策",   action: "首批建倉 BUY", range: "4,720 – 4,880", shares: "100 股", stop: "4,450", reason: "11/26 法說釋出三片式均熱片明年量產利多，回測五日線附近切入" },
+            { ticker: "2383", name: "台光電", action: "首批建倉 BUY", range: "3,480 – 3,590", shares: "150 股", stop: "3,300", reason: "10月營收年增 203% 創歷史新高，趁 MSCI 調整震盪分批布局" },
+            { ticker: "2313", name: "華通",   action: "首批建倉 BUY", range: "178.0 – 186.0", shares: "2,500 股", stop: "168.0", reason: "SpaceX 低軌衛星 + AI 光模組雙題材漲停，不追高逾 2%，回測平盤上下承接" },
+            { ticker: "4916", name: "事欣科", action: "首批建倉 BUY", range: "96.0 – 101.0", shares: "4,000 股", stop: "90.0", reason: "航太軍工 + 衛星雙題材攻頂，距 52W 高點 78.4% 動能最強" }
+          ]
+        }
+      ]
+    };
+
+    const state = JSON.parse(JSON.stringify(INITIAL_STATE));
+    let currentMetric = 'nav'; // 'nav' (總資產 NT$) | 'return' (%)
+    let currentTf = 'ALL';     // '1W' | '1M' | 'YTD' | '1Y' | 'ALL'
+    let currentTradeFilter = 'ALL';
+    let selectedHoldingsDate = state.meta.asOfDate;
+    let perfChartInstance = null;
+    let overviewPieInstance = null;
+    let allocChartInstance = null;
+
+    // Formatting helpers — Profit = GREEN (emerald-400), Loss = RED (rose-400)
+    const fmtMoney = (n) => (n < 0 ? '-NT$' : 'NT$') + Math.abs(Math.round(n)).toLocaleString('en-US');
+    const fmtNum = (n, d = 2) => Number(n).toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+    const fmtPct = (n) => (n > 0 ? '+' : '') + Number(n).toFixed(2) + '%';
+    const pnlColor = (n) => n > 0 ? 'text-emerald-400' : (n < 0 ? 'text-rose-400' : 'text-slate-300');
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      document.getElementById('toastMsg').textContent = msg;
+      el.classList.remove('hidden');
+      el.classList.add('flex');
+      setTimeout(() => {
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }, 2800);
+    }
+
+    function copyText(text, successMsg) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+      } else {
+        fallbackCopy(text, successMsg);
+      }
+    }
+    function fallbackCopy(text, successMsg) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast(successMsg); } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    // =========================================================================
+    // DETERMINISTIC HISTORICAL HOLDINGS REPLAY ENGINE (FROM TRADE LOG)
+    // =========================================================================
+    function reconstructPortfolioAtDate(targetDate) {
+      let cash = state.meta.initialCapital;
+      const positions = new Map(); // ticker -> { ticker, name, sector, revYoY, buyDate, shares, totalCost, dailyChange }
+
+      // Sort trades chronologically (oldest first) and replay up to targetDate
+      const sortedTrades = [...state.trades]
+        .filter(t => t.status === 'FILLED' && t.date <= targetDate)
+        .sort((a, b) => a.date.localeCompare(b.date));
+
+      for (const t of sortedTrades) {
+        if (!positions.has(t.ticker)) {
+          positions.set(t.ticker, {
+            ticker: t.ticker,
+            name: t.name,
+            sector: t.sector || '上市電子',
+            revYoY: t.revYoY || '—',
+            buyDate: t.date,
+            shares: 0,
+            totalCost: 0,
+            dailyChange: 0,
+            lastFillPrice: t.fillPrice
+          });
+        }
+        const pos = positions.get(t.ticker);
+        pos.lastFillPrice = t.fillPrice;
+
+        if (t.action === 'BUY') {
+          if (pos.shares === 0) pos.buyDate = t.date;
+          const cost = (t.fillPrice * t.shares) + (t.fee || 0);
+          pos.shares += t.shares;
+          pos.totalCost += cost;
+          cash -= cost;
+          if (t.date === targetDate) pos.dailyChange += t.shares;
+        } else if (t.action === 'SELL') {
+          const avgCostBefore = pos.shares > 0 ? pos.totalCost / pos.shares : 0;
+          const sellShares = Math.min(pos.shares, t.shares);
+          pos.shares -= sellShares;
+          pos.totalCost = Math.max(0, pos.totalCost - avgCostBefore * sellShares);
+          const proceeds = (t.fillPrice * sellShares) - (t.fee || 0) - (t.tax || 0);
+          cash += proceeds;
+          if (t.date === targetDate) pos.dailyChange -= sellShares;
+        }
+      }
+
+      const priceMap = state.dailyPrices[targetDate] || {};
+      const holdings = [];
+      let totalMv = 0;
+
+      for (const pos of positions.values()) {
+        if (pos.shares <= 0) continue;
+        const close = priceMap[pos.ticker] !== undefined ? priceMap[pos.ticker] : pos.lastFillPrice;
+        const avgCost = pos.totalCost / pos.shares;
+        const mv = pos.shares * close;
+        const pnl = mv - pos.totalCost;
+        const pnlPct = pos.totalCost > 0 ? (pnl / pos.totalCost) * 100 : 0;
+        totalMv += mv;
+        holdings.push({
+          ...pos,
+          close,
+          avgCost,
+          mv,
+          pnl,
+          pnlPct
+        });
+      }
+
+      const aum = cash + totalMv;
+      holdings.forEach(h => {
+        h.weight = aum > 0 ? (h.mv / aum) * 100 : 0;
+      });
+
+      const pnl = aum - state.meta.initialCapital;
+      const cumRet = (pnl / state.meta.initialCapital) * 100;
+      const investedPct = aum > 0 ? (totalMv / aum) * 100 : 0;
+      const cashPct = aum > 0 ? (cash / aum) * 100 : 0;
+
+      return { date: targetDate, holdings, cash, totalMv, aum, pnl, cumRet, investedPct, cashPct };
+    }
+
+    function renderKpis() {
+      const latestSnap = reconstructPortfolioAtDate(state.meta.asOfDate);
+      const latestRow = state.dailyLedger[state.dailyLedger.length - 1];
+      const tsmcSinceInception = ((state.meta.benchmarkCurrentPrice - state.meta.benchmarkInceptionPrice) / state.meta.benchmarkInceptionPrice) * 100;
+      const alpha = latestSnap.cumRet - tsmcSinceInception;
+
+      document.getElementById('headerDate').textContent = `${state.meta.asOfDate} 盤後`;
+      document.getElementById('kpiNavAum').textContent = fmtMoney(latestSnap.aum);
+      const pnlEl = document.getElementById('kpiPnlDollar');
+      pnlEl.textContent = `總損益 ${latestSnap.pnl > 0 ? '+' : ''}${fmtMoney(latestSnap.pnl)}`;
+      pnlEl.className = `tabular-nums mt-1 text-xs ${pnlColor(latestSnap.pnl)}`;
+
+      const cumEl = document.getElementById('kpiCumRet');
+      cumEl.textContent = fmtPct(latestSnap.cumRet);
+      cumEl.className = `tabular-nums mt-1.5 text-xl font-bold ${pnlColor(latestSnap.cumRet)}`;
+
+      const dailyEl = document.getElementById('kpiDailyPnl');
+      dailyEl.textContent = `當日損益 ${latestRow.dailyPnl > 0 ? '+' : ''}${fmtMoney(latestRow.dailyPnl)} (${fmtPct(latestRow.dailyPct)})`;
+      dailyEl.className = `tabular-nums mt-1 text-xs ${pnlColor(latestRow.dailyPnl)}`;
+
+      const alphaEl = document.getElementById('kpiAlpha');
+      alphaEl.textContent = fmtPct(alpha);
+      alphaEl.className = `tabular-nums mt-1.5 text-xl font-bold ${pnlColor(alpha)}`;
+      document.getElementById('kpiTsmcRef').textContent = `基準起算價 ${state.meta.benchmarkInceptionPrice.toLocaleString()} (11/27)`;
+
+      document.getElementById('kpiInvestedPct').textContent = `${latestSnap.investedPct.toFixed(2)}%`;
+      document.getElementById('kpiCash').textContent = `現金 ${fmtMoney(latestSnap.cash)} (${latestSnap.cashPct.toFixed(2)}%)`;
+    }
+
+    function filterLedger(tf) {
+      const hist = state.dailyLedger;
+      if (hist.length <= 1 || tf === 'ALL') return hist;
+      const latest = new Date(hist[hist.length - 1].date);
+      const cutoff = new Date(latest);
+      if (tf === '1W') cutoff.setDate(cutoff.getDate() - 7);
+      else if (tf === '1M') cutoff.setMonth(cutoff.getMonth() - 1);
+      else if (tf === 'YTD') cutoff.setMonth(0, 1);
+      else if (tf === '1Y') cutoff.setFullYear(cutoff.getFullYear() - 1);
+      const filtered = hist.filter(p => new Date(p.date) >= cutoff);
+      return filtered.length > 0 ? filtered : hist;
+    }
+
+    function renderPerfChart() {
+      const series = filterLedger(currentTf);
+      const labels = series.map(p => p.date);
+      const baseNav = series[0].nav;
+      const baseTsmc = series[0].tsmc;
+
+      const titleEl = document.getElementById('chartTitle');
+      const subEl = document.getElementById('chartSubtitle');
+
+      let datasets = [];
+      if (currentMetric === 'nav') {
+        titleEl.textContent = '台股主動動能AI策略 — 總資產 (NAV) 走勢';
+        subEl.textContent = series.length === 1
+          ? '今日（2026-11-27）為策略啟動分析日，尚未執行任何買賣，起始總資產 (NAV) 為 NT$5,000,000；自下個交易日 11/30 起將隨每日收盤自動延伸曲線。'
+          : `顯示區間：${labels[0]} 至 ${labels[labels.length - 1]}（僅呈現投資組合總資產 NAV 走勢）。`;
+        datasets = [
+          {
+            label: '台股主動動能AI策略 總資產 NAV (NT$)',
+            data: series.map(p => Math.round(p.nav)),
+            borderColor: '#38bdf8',
+            backgroundColor: 'rgba(56, 189, 248, 0.18)',
+            borderWidth: 2.5,
+            pointRadius: series.length === 1 ? 7 : 3.5,
+            pointHoverRadius: 8,
+            pointBackgroundColor: '#38bdf8',
+            pointBorderColor: '#0f172a',
+            pointBorderWidth: 2,
+            fill: true,
+            tension: 0.25
+          }
+        ];
+      } else {
+        titleEl.textContent = '台股主動動能AI策略 — 累積報酬率 (%) 對照';
+        subEl.textContent = series.length === 1
+          ? '策略與基準皆自 2026-11-27 收盤起算（0.00%），下個交易日起將同步累計報酬曲線。'
+          : `顯示區間：${labels[0]} 至 ${labels[labels.length - 1]}（投資組合 vs 台積電 2330 同期累積報酬）。`;
+        datasets = [
+          {
+            label: '台股主動動能AI策略 累積報酬 (%)',
+            data: series.map(p => Number((((p.nav - baseNav) / baseNav) * 100).toFixed(2))),
+            borderColor: '#10b981',
+            backgroundColor: 'rgba(16, 185, 129, 0.16)',
+            borderWidth: 2.5,
+            pointRadius: series.length === 1 ? 7 : 3.5,
+            pointHoverRadius: 8,
+            pointBackgroundColor: '#10b981',
+            pointBorderColor: '#0f172a',
+            pointBorderWidth: 2,
+            fill: true,
+            tension: 0.25
+          },
+          {
+            label: '台積電 (2330) 同期累積報酬 (%)',
+            data: series.map(p => Number((((p.tsmc - baseTsmc) / baseTsmc) * 100).toFixed(2))),
+            borderColor: '#f59e0b',
+            backgroundColor: 'transparent',
+            borderWidth: 2,
+            borderDash: [5, 4],
+            pointRadius: series.length === 1 ? 5 : 3,
+            pointHoverRadius: 6,
+            tension: 0.25
+          }
+        ];
+      }
+
+      const latestSnap = reconstructPortfolioAtDate(state.meta.asOfDate);
+      const tfFundEl = document.getElementById('tfFundStat');
+      tfFundEl.textContent = `${fmtPct(latestSnap.cumRet)} (${fmtMoney(latestSnap.aum)})`;
+      tfFundEl.className = `tabular-nums mt-1 text-sm font-bold ${pnlColor(latestSnap.cumRet)}`;
+
+      const ctx = document.getElementById('perfChart').getContext('2d');
+      if (perfChartInstance) perfChartInstance.destroy();
+
+      perfChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { labels: { color: '#cbd5e1', font: { size: 12 } } },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              borderColor: '#334155',
+              borderWidth: 1,
+              titleColor: '#f8fafc',
+              bodyColor: '#cbd5e1',
+              callbacks: {
+                label: (c) => currentMetric === 'nav'
+                  ? `${c.dataset.label}: NT$${Number(c.parsed.y).toLocaleString('en-US')}`
+                  : `${c.dataset.label}: ${c.parsed.y > 0 ? '+' : ''}${Number(c.parsed.y).toFixed(2)}%`
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: 'rgba(51, 65, 85, 0.35)' },
+              ticks: { color: '#94a3b8', font: { size: 11 } }
+            },
+            y: {
+              suggestedMin: currentMetric === 'nav' ? 4950000 : -2,
+              suggestedMax: currentMetric === 'nav' ? 5150000 : 6,
+              grid: { color: 'rgba(51, 65, 85, 0.35)' },
+              ticks: {
+                color: '#94a3b8',
+                font: { size: 11 },
+                callback: (v) => currentMetric === 'nav' ? `${(v / 10000).toFixed(1)}萬` : `${v}%`
+              }
+            }
+          }
+        }
+      });
+    }
+
+    function buildAllocationSeries(snap) {
+      const palette = ['#38bdf8', '#818cf8', '#f59e0b', '#34d399', '#c084fc', '#fb7185', '#22d3ee'];
+      return [
+        ...snap.holdings.map((h, idx) => ({
+          label: `${h.ticker} ${h.name}`,
+          sub: h.sector,
+          mv: Math.round(h.mv),
+          weight: h.weight,
+          color: palette[idx % palette.length]
+        })),
+        {
+          label: '現金部位 (TWD Cash)',
+          sub: snap.holdings.length === 0 ? '待 11/30 首批掛單建倉' : '防守與加碼預備金',
+          mv: Math.round(snap.cash),
+          weight: snap.cashPct,
+          color: '#475569'
+        }
+      ].sort((a, b) => b.weight - a.weight);
+    }
+
+    function renderOverviewExtras() {
+      const latestSnap = reconstructPortfolioAtDate(state.meta.asOfDate);
+      document.getElementById('overviewHoldingsCount').textContent = latestSnap.holdings.length;
+      const items = buildAllocationSeries(latestSnap);
+
+      // Overview Pie Chart
+      const pieCtx = document.getElementById('overviewPieChart').getContext('2d');
+      if (overviewPieInstance) overviewPieInstance.destroy();
+      overviewPieInstance = new Chart(pieCtx, {
+        type: 'doughnut',
+        data: {
+          labels: items.map(i => i.label),
+          datasets: [{
+            data: items.map(i => i.mv),
+            backgroundColor: items.map(i => i.color),
+            borderColor: '#0f172a',
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              borderColor: '#334155',
+              borderWidth: 1,
+              callbacks: {
+                label: (c) => ` ${c.label}: NT$${c.parsed.toLocaleString()} (${((c.parsed / latestSnap.aum) * 100).toFixed(1)}%)`
+              }
+            }
+          }
+        }
+      });
+
+      document.getElementById('overviewWeightBars').innerHTML = items.map(it => `
+        <div>
+          <div class="mb-1 flex items-center justify-between text-xs">
+            <div class="flex items-center gap-1.5">
+              <span class="h-2.5 w-2.5 shrink-0 rounded-full" style="background:${it.color}"></span>
+              <span class="font-semibold text-white">${it.label}</span>
+              <span class="text-slate-400">${it.sub}</span>
+            </div>
+            <div class="tabular-nums text-slate-200">${fmtMoney(it.mv)} <span class="ml-1 font-semibold text-sky-300">${it.weight.toFixed(1)}%</span></div>
+          </div>
+          <div class="h-2 w-full overflow-hidden rounded-full bg-slate-800">
+            <div class="h-full rounded-full" style="width: ${Math.min(100, it.weight)}%; background:${it.color}"></div>
+          </div>
+        </div>
+      `).join('');
+
+      const latestJournal = state.journals[0];
+      document.getElementById('overviewTomorrowList').innerHTML = latestJournal.tomorrowPlan.slice(0, 4).map(p => `
+        <div class="flex items-center justify-between rounded-lg border border-slate-800 bg-slate-950/60 px-3 py-2">
+          <div>
+            <span class="font-semibold text-white">${p.ticker} ${p.name}</span>
+            <span class="ml-1.5 rounded bg-slate-800 px-1.5 py-0.5 text-[10px] text-sky-300">${p.action}</span>
+          </div>
+          <div class="tabular-nums text-right">
+            <div class="font-medium text-slate-200">${p.range}</div>
+            <div class="text-[10px] text-slate-400">${p.shares} ・ 停損 ${p.stop}</div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderDailyLedger() {
+      const rows = [...state.dailyLedger].reverse(); // newest first
+      document.getElementById('dailyLedgerBody').innerHTML = rows.map(r => `
+        <tr class="hover:bg-slate-800/40">
+          <td class="py-3 pr-3 font-medium text-white">${r.date}</td>
+          <td class="py-3 pr-3 text-right font-semibold text-white">${fmtMoney(r.nav)}</td>
+          <td class="py-3 pr-3 text-right font-semibold ${pnlColor(r.dailyPnl)}">${r.dailyPnl > 0 ? '+' : ''}${fmtMoney(r.dailyPnl)}</td>
+          <td class="py-3 pr-3 text-right ${pnlColor(r.dailyPct)}">${fmtPct(r.dailyPct)}</td>
+          <td class="py-3 pr-3 text-right font-semibold ${pnlColor(r.cumPct)}">${fmtPct(r.cumPct)}</td>
+          <td class="py-3 pr-3 text-right text-sky-300">${r.investedPct.toFixed(2)}%</td>
+          <td class="py-3 pr-3 text-right text-slate-300">${fmtMoney(r.cash)}</td>
+          <td class="py-3 text-right text-slate-400">${fmtMoney(r.dailyCost)}</td>
+        </tr>
+      `).join('');
+    }
+
+    function populateHoldingsDateSelect() {
+      const dateSet = new Set([
+        ...state.dailyLedger.map(r => r.date),
+        ...state.trades.map(t => t.date)
+      ]);
+      const dates = Array.from(dateSet).sort((a, b) => b.localeCompare(a));
+      const sel = document.getElementById('holdingsDateSelect');
+      sel.innerHTML = dates.map((d, idx) => `<option value="${d}">${d}${idx === 0 ? ' (最新)' : ''}</option>`).join('');
+      if (!dates.includes(selectedHoldingsDate)) selectedHoldingsDate = dates[0];
+      sel.value = selectedHoldingsDate;
+    }
+
+    function populateSectorFilter(snap) {
+      const sel = document.getElementById('sectorFilter');
+      const current = sel.value;
+      const sectors = Array.from(new Set(snap.holdings.map(h => h.sector)));
+      sel.innerHTML = `<option value="ALL">全部產業 (${snap.holdings.length}檔)</option>` +
+        sectors.map(s => `<option value="${s}">${s}</option>`).join('');
+      if (sectors.includes(current)) sel.value = current;
+    }
+
+    function renderHoldingsAndAlloc() {
+      const snap = reconstructPortfolioAtDate(selectedHoldingsDate);
+      populateSectorFilter(snap);
+
+      const isLatest = selectedHoldingsDate === state.meta.asOfDate;
+      const badge = document.getElementById('holdingsSnapshotBadge');
+      badge.textContent = isLatest ? `最新：${selectedHoldingsDate}` : `歷史回溯：${selectedHoldingsDate}`;
+      badge.className = isLatest
+        ? 'rounded-full bg-sky-500/15 px-2.5 py-0.5 text-[11px] font-medium text-sky-300'
+        : 'rounded-full bg-amber-500/20 px-2.5 py-0.5 text-[11px] font-medium text-amber-300';
+      document.getElementById('allocDateSubtitle').textContent = `快照日期：${selectedHoldingsDate}（含現金水位）`;
+
+      const sectorVal = document.getElementById('sectorFilter').value;
+      const sortBy = document.getElementById('holdingsSort').value;
+
+      let list = [...snap.holdings];
+      if (sectorVal !== 'ALL') list = list.filter(h => h.sector === sectorVal);
+      list.sort((a, b) => b[sortBy] - a[sortBy]);
+
+      if (list.length === 0) {
+        document.getElementById('holdingsTableBody').innerHTML = `
+          <tr>
+            <td colspan="10" class="py-8 text-center text-slate-400">
+              <div class="font-medium text-slate-300">${selectedHoldingsDate} 尚無股票持倉（現金 100%）</div>
+              <div class="mt-1 text-[11px]">預計於 2026-11-30（週一）依「明日對應策略」啟動首批掛單；未來可隨時透過上方「回溯日期」還原任一歷史交易日之持股部位。</div>
+            </td>
+          </tr>
+        `;
+      } else {
+        document.getElementById('holdingsTableBody').innerHTML = list.map(h => {
+          const chg = h.dailyChange || 0;
+          const chgHtml = chg > 0
+            ? `<span class="rounded bg-emerald-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-400">+${chg.toLocaleString()} 新增</span>`
+            : (chg < 0
+              ? `<span class="rounded bg-rose-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-rose-400">${chg.toLocaleString()} 減少</span>`
+              : `<span class="text-slate-500">不變</span>`);
+          return `
+            <tr class="hover:bg-slate-800/40">
+              <td class="py-3 pr-3">
+                <div class="font-semibold text-white">${h.ticker} ${h.name}</div>
+                <div class="text-[10px] text-slate-400">10月營收 ${h.revYoY}</div>
+              </td>
+              <td class="py-3 pr-3"><span class="rounded-md bg-slate-800 px-2 py-0.5 text-[11px] text-slate-300">${h.sector}</span></td>
+              <td class="py-3 pr-3 text-slate-300">${h.buyDate}</td>
+              <td class="py-3 pr-3 text-right text-slate-200">${h.shares.toLocaleString()}</td>
+              <td class="py-3 pr-3 text-right">${chgHtml}</td>
+              <td class="py-3 pr-3 text-right text-slate-300">${fmtNum(h.avgCost, 1)}</td>
+              <td class="py-3 pr-3 text-right font-medium text-white">${fmtNum(h.close, 1)}</td>
+              <td class="py-3 pr-3 text-right text-slate-200">${Math.round(h.mv).toLocaleString()}</td>
+              <td class="py-3 pr-3 text-right font-semibold text-sky-300">${h.weight.toFixed(2)}%</td>
+              <td class="py-3 text-right font-semibold ${pnlColor(h.pnl)}">
+                <div>${h.pnl > 0 ? '+' : ''}${Math.round(h.pnl).toLocaleString()}</div>
+                <div class="text-[10px]">${fmtPct(h.pnlPct)}</div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      document.getElementById('holdingsTableFoot').innerHTML = `
+        <tr class="bg-slate-950/60">
+          <td colspan="7" class="py-2.5 pr-3 text-slate-300">現金餘額 (TWD Cash Reserve)</td>
+          <td class="py-2.5 pr-3 text-right">${Math.round(snap.cash).toLocaleString()}</td>
+          <td class="py-2.5 pr-3 text-right text-slate-300">${snap.cashPct.toFixed(2)}%</td>
+          <td class="py-2.5 text-right text-slate-400">—</td>
+        </tr>
+        <tr class="bg-slate-900">
+          <td colspan="7" class="py-3 pr-3 text-white">總資產 NAV (${selectedHoldingsDate})</td>
+          <td class="py-3 pr-3 text-right text-white">${Math.round(snap.aum).toLocaleString()}</td>
+          <td class="py-3 pr-3 text-right text-sky-300">100.00%</td>
+          <td class="py-3 text-right ${pnlColor(snap.pnl)}">${snap.pnl > 0 ? '+' : ''}${Math.round(snap.pnl).toLocaleString()} (${fmtPct(snap.cumRet)})</td>
+        </tr>
+      `;
+
+      // Holdings Tab Doughnut Chart
+      const items = buildAllocationSeries(snap);
+      const ctx = document.getElementById('allocChart').getContext('2d');
+      if (allocChartInstance) allocChartInstance.destroy();
+      allocChartInstance = new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+          labels: items.map(i => i.label),
+          datasets: [{
+            data: items.map(i => i.mv),
+            backgroundColor: items.map(i => i.color),
+            borderColor: '#0f172a',
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '64%',
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              borderColor: '#334155',
+              borderWidth: 1,
+              callbacks: {
+                label: (c) => ` ${c.label}: NT$${c.parsed.toLocaleString()} (${((c.parsed / snap.aum) * 100).toFixed(1)}%)`
+              }
+            }
+          }
+        }
+      });
+
+      document.getElementById('allocLegend').innerHTML = items.map(it => `
+        <div class="flex items-center justify-between rounded-md bg-slate-950/60 px-2.5 py-1.5">
+          <div class="flex items-center gap-1.5 truncate">
+            <span class="h-2.5 w-2.5 shrink-0 rounded-full" style="background:${it.color}"></span>
+            <span class="truncate text-slate-300">${it.label}</span>
+          </div>
+          <span class="tabular-nums ml-1 font-semibold text-white">${it.weight.toFixed(1)}%</span>
+        </div>
+      `).join('');
+    }
+
+    function renderTrades() {
+      let list = state.trades;
+      if (currentTradeFilter === 'BUY') list = list.filter(t => t.action === 'BUY' && t.status === 'FILLED');
+      else if (currentTradeFilter === 'SELL') list = list.filter(t => t.action === 'SELL' && t.status === 'FILLED');
+      else if (currentTradeFilter === 'MISSED') list = list.filter(t => t.status === 'MISSED');
+
+      if (list.length === 0) {
+        document.getElementById('tradesTableBody').innerHTML = `
+          <tr>
+            <td colspan="9" class="py-8 text-center text-slate-400">
+              今日（2026-11-27）為策略啟動分析日，尚無買賣交易紀錄；下個交易日（2026-11-30）收盤後將自動結算並記錄成交／未成交明細。
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      document.getElementById('tradesTableBody').innerHTML = list.map(t => {
+        const badge = t.status === 'MISSED'
+          ? `<span class="rounded bg-amber-500/20 px-2 py-0.5 text-[10px] font-semibold text-amber-300">未成交 MISSED</span>`
+          : (t.action === 'BUY'
+            ? `<span class="rounded bg-emerald-500/20 px-2 py-0.5 text-[10px] font-semibold text-emerald-300">買進 BUY</span>`
+            : `<span class="rounded bg-rose-500/20 px-2 py-0.5 text-[10px] font-semibold text-rose-300">賣出 SELL</span>`);
+        return `
+          <tr class="hover:bg-slate-800/40">
+            <td class="py-3 pr-3 text-slate-300">${t.date}</td>
+            <td class="py-3 pr-3">${badge}</td>
+            <td class="py-3 pr-3">
+              <div class="font-semibold text-white">${t.ticker} ${t.name}</div>
+              <div class="max-w-xs truncate text-[10px] text-slate-400" title="${t.note}">${t.note}</div>
+            </td>
+            <td class="py-3 pr-3 text-right text-slate-300">${t.targetRange}</td>
+            <td class="py-3 pr-3 text-right text-slate-400">${t.dayRange}</td>
+            <td class="py-3 pr-3 text-right font-semibold text-white">${t.status === 'MISSED' ? '—' : fmtNum(t.fillPrice, 1)}</td>
+            <td class="py-3 pr-3 text-right text-slate-200">${t.shares.toLocaleString()}</td>
+            <td class="py-3 pr-3 text-right text-slate-400">${t.status === 'MISSED' ? '0' : `${t.fee.toLocaleString()} / ${t.tax.toLocaleString()}`}</td>
+            <td class="py-3 text-right font-semibold ${pnlColor(t.netCash)}">${t.status === 'MISSED' ? 'NT$0' : fmtMoney(t.netCash)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderJournal() {
+      const sel = document.getElementById('journalDateSelect');
+      if (sel.options.length !== state.journals.length) {
+        sel.innerHTML = state.journals.map((j, idx) => `<option value="${idx}">${j.label}</option>`).join('');
+      }
+      const j = state.journals[Number(sel.value) || 0];
+      const pulse = j.macroPulse || [];
+      document.getElementById('macroPulseGrid').innerHTML = pulse.map(item => {
+        const valColor = item.tone === 'pos' ? 'text-emerald-400' : (item.tone === 'neg' ? 'text-rose-400' : 'text-amber-300');
+        return `
+          <div class="rounded-xl border border-slate-800 bg-slate-900/80 p-3">
+            <div class="text-[11px] text-slate-400">${item.label}</div>
+            <div class="tabular-nums mt-1 text-sm font-bold ${valColor}">${item.value}</div>
+            <div class="mt-0.5 text-[10px] leading-snug text-slate-400">${item.sub}</div>
+          </div>
+        `;
+      }).join('');
+      document.getElementById('journalMarketHtml').innerHTML = j.marketHtml;
+      document.getElementById('journalCritiqueHtml').innerHTML = j.critiqueHtml;
+      document.getElementById('tomorrowPlanBody').innerHTML = j.tomorrowPlan.map(p => `
+        <tr class="hover:bg-slate-800/40">
+          <td class="py-3 pr-3 font-semibold text-white">${p.ticker} ${p.name}</td>
+          <td class="py-3 pr-3"><span class="rounded bg-sky-500/15 px-2 py-0.5 text-[11px] font-medium text-sky-300">${p.action}</span></td>
+          <td class="py-3 pr-3 text-right font-semibold text-amber-300">${p.range}</td>
+          <td class="py-3 pr-3 text-right text-slate-200">${p.shares}</td>
+          <td class="py-3 pr-3 text-right text-rose-400">${p.stop}</td>
+          <td class="py-3 text-slate-300">${p.reason}</td>
+        </tr>
+      `).join('');
+    }
+
+    function renderScreener() {
+      document.getElementById('screenerTableBody').innerHTML = state.screenerPool.map(s => {
+        const lowRatio = s.close / s.l52;
+        const highPct = (s.close / s.h52) * 100;
+        const passLow = lowRatio >= 1.75;
+        const passHigh = highPct >= 85;
+        return `
+          <tr class="hover:bg-slate-800/40">
+            <td class="py-3 pr-3 font-semibold text-white">${s.ticker} ${s.name}</td>
+            <td class="py-3 pr-3">
+              <span class="rounded px-2 py-0.5 text-[10px] font-semibold ${s.status === '明日掛單' ? 'bg-sky-500/20 text-sky-300' : 'bg-slate-800 text-slate-300'}">${s.status}</span>
+            </td>
+            <td class="py-3 pr-3 text-right font-medium text-white">${fmtNum(s.close, 1)}</td>
+            <td class="py-3 pr-3 text-right ${passLow ? 'text-emerald-400 font-semibold' : 'text-slate-400'}">${lowRatio.toFixed(2)}x ${passLow ? '✓' : '✗'}</td>
+            <td class="py-3 pr-3 text-right ${passHigh ? 'text-emerald-400 font-semibold' : 'text-amber-300'}">${highPct.toFixed(1)}% ${passHigh ? '✓' : '△'}</td>
+            <td class="py-3 pr-3 text-right text-emerald-400">${s.revYoY}</td>
+            <td class="py-3 pr-3 text-slate-300">${s.chipNote}</td>
+            <td class="py-3 text-right font-bold text-sky-300">${s.score}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderAll() {
+      populateHoldingsDateSelect();
+      renderKpis();
+      renderPerfChart();
+      renderOverviewExtras();
+      renderDailyLedger();
+      renderHoldingsAndAlloc();
+      renderTrades();
+      renderJournal();
+      renderScreener();
+      lucide.createIcons();
+    }
+
+    // Event listeners
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+      document.querySelectorAll('.tab-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.tab === tabId);
+      });
+      if (tabId === 'overview') {
+        renderPerfChart();
+        renderOverviewExtras();
+      }
+      if (tabId === 'holdings') renderHoldingsAndAlloc();
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    document.querySelectorAll('[data-goto]').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.goto));
+    });
+
+    document.querySelectorAll('.metric-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentMetric = btn.dataset.metric;
+        document.querySelectorAll('.metric-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderPerfChart();
+      });
+    });
+
+    document.querySelectorAll('.tf-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentTf = btn.dataset.tf;
+        document.querySelectorAll('.tf-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderPerfChart();
+      });
+    });
+
+    document.getElementById('holdingsDateSelect').addEventListener('change', (e) => {
+      selectedHoldingsDate = e.target.value;
+      renderHoldingsAndAlloc();
+    });
+    document.getElementById('sectorFilter').addEventListener('change', renderHoldingsAndAlloc);
+    document.getElementById('holdingsSort').addEventListener('change', renderHoldingsAndAlloc);
+    document.getElementById('journalDateSelect').addEventListener('change', renderJournal);
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        currentTradeFilter = btn.dataset.tfilter;
+        document.querySelectorAll('.filter-btn').forEach(b => b.classList.toggle('active', b === btn));
+        renderTrades();
+      });
+    });
+
+    // Copy Daily Ledger Table as TSV (Excel / Google Sheets friendly)
+    document.getElementById('copyLedgerBtn').addEventListener('click', () => {
+      const header = ['日期', '每日NAV(總資產)', '每日損益(NT$)', '每日報酬率(%)', '累積報酬率(%)', '持股水位(%)', '現金餘額(NT$)', '每日交易成本(NT$)'].join('\t');
+      const lines = [...state.dailyLedger].reverse().map(r => [
+        r.date,
+        Math.round(r.nav),
+        Math.round(r.dailyPnl),
+        r.dailyPct.toFixed(2) + '%',
+        r.cumPct.toFixed(2) + '%',
+        r.investedPct.toFixed(2) + '%',
+        Math.round(r.cash),
+        Math.round(r.dailyCost)
+      ].join('\t'));
+      copyText([header, ...lines].join('\n'), '已複製每日歷史紀錄至剪貼簿（可直接貼上 Excel / Sheets）');
+    });
+
+    renderAll();
+  </script>
+</body>
+</html>
