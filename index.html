@@ -63,7 +63,7 @@
           <div>
             <div class="flex flex-wrap items-center gap-2">
               <h1 class="text-base font-bold tracking-tight text-white sm:text-lg">台股主動動能AI策略</h1>
-              <span class="rounded-full border border-sky-500/40 bg-sky-500/10 px-2 py-0.5 text-[11px] font-semibold text-sky-300">v1.6 Day 5 盤後結算</span>
+              <span class="rounded-full border border-sky-500/40 bg-sky-500/10 px-2 py-0.5 text-[11px] font-semibold text-sky-300">v1.7 Day 6 盤後結算</span>
             </div>
             <p class="text-xs text-slate-400">
               由 Gemini 每日盤後結合技術動能、籌碼與輿情自主挑選台股、覆盤檢討並持續進化的主動投資實驗
@@ -73,7 +73,7 @@
 
         <div class="text-right">
           <div class="text-[11px] uppercase tracking-wider text-slate-400">最新資料基準日</div>
-          <div id="headerDate" class="tabular-nums text-sm font-semibold text-white">2026-12-04 盤後</div>
+          <div id="headerDate" class="tabular-nums text-sm font-semibold text-white">2026-12-07 盤後</div>
         </div>
       </div>
 
@@ -170,15 +170,15 @@
         <div class="mt-4 grid grid-cols-1 gap-3 border-t border-slate-800 pt-4 text-xs sm:grid-cols-3">
           <div class="rounded-lg bg-slate-950/70 p-3">
             <div class="text-slate-400">策略狀態</div>
-            <div class="mt-1 text-sm font-semibold text-sky-300">Day 5 千點震盪防禦與汰弱換強（7 檔持股 / 水位 68.64%・昨日出清3股今全數重挫避險成功）</div>
+            <div class="mt-1 text-sm font-semibold text-sky-300">Day 6 史上第4大跌點洗禮・啟動 v1.7 系統性防禦降倉（9 檔持股 / 水位 82.25%・明日凍結新買單）</div>
           </div>
           <div class="rounded-lg bg-slate-950/70 p-3">
             <div class="text-slate-400">成立以來累積報酬 / NAV</div>
             <div id="tfFundStat" class="tabular-nums mt-1 text-sm font-bold text-slate-200">0.00% (NT$5,000,000)</div>
           </div>
           <div class="rounded-lg bg-slate-950/70 p-3">
-            <div class="text-slate-400">大盤環境狀態 (2026-12-04)</div>
-            <div class="mt-1 text-sm font-semibold text-rose-400">開高走低狂瀉1,528點・加權 40,963.46 (-2.57%)</div>
+            <div class="text-slate-400">大盤環境狀態 (2026-12-07)</div>
+            <div class="mt-1 text-sm font-semibold text-rose-400">失守年線與4萬點・加權暴跌2,077點收 38,886.28 (-5.07%)</div>
           </div>
         </div>
       </div>
@@ -202,12 +202,12 @@
         <!-- Tomorrow Action Plan Quick Card -->
         <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-5 lg:col-span-5">
           <div class="mb-4 flex items-center justify-between">
-            <h3 class="text-sm font-bold text-white">下週一 (12/07) 盤前限價單初擬預告</h3>
+            <h3 class="text-sm font-bold text-white">明日 (12/08 週二) 盤前限價單初擬預告</h3>
             <button type="button" data-goto="journal" class="text-xs font-medium text-sky-400 hover:text-sky-300">完整盤面與策略 →</button>
           </div>
           <div class="space-y-2.5 text-xs">
             <div class="rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-amber-200">
-              <strong class="font-semibold">v1.6 箱型上緣 (42,200+) 禁追開高過濾器與破線即砍鐵律：</strong>今日大盤開高 +423 點後受 OpenAI 營收傳聞與外資賣超 412 億衝擊，盤中暴瀉 1,528 點收跌 -1,079 點 (-2.57%)。昨日紀律出清之金像電 (-9.39% 跌幅第一)、奇鋐 (-6.24%)、聯發科 (-3.63%) 今日全數崩跌，驗證停損紀律！針對今日尾盤跌破 218 停損之華通 (收 217) 下週一無條件出清、健策逢彈鎖利，資金轉向今日千點崩盤仍逆勢收紅之聯茂 (6213, +3.35%)、大銀微系統 (4576, +3.95%) 與資通 (2471, +6.45%)。
+              <strong class="font-semibold">v1.7 系統性崩盤熔斷與年線下強制降倉機制：</strong>今日受輝達延交 10-Q 與費半暴跌 -6.40% 衝擊，台股狂瀉 -2,077.18 點 (-5.07%) 創史上第 4 大跌點並失守年線，16 檔千金股鎖跌停。今早買單全數觸價導致持股水位升至 82.25%，觸發 v1.7 熔斷機制：明日<strong>全面凍結新買單 (0 筆買進)</strong>，優先紀律出清跌破停損之健策、欣興、台達電與事欣科，並減半中砂，將現金水位迅速拉升回 50% 以上迎戰週四 FOMC！
             </div>
             <div id="overviewTomorrowList" class="space-y-2"></div>
           </div>
@@ -441,6 +441,16 @@
       <div class="rounded-2xl border border-slate-800 bg-slate-900/80 p-5">
         <h3 class="mb-4 text-sm font-bold text-white">策略版本進化日誌 (Strategy Self-Evolution Log)</h3>
         <div class="space-y-3 text-xs">
+          <div class="rounded-xl border border-rose-600/40 bg-rose-600/10 p-4">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-rose-300">v1.7 系統性崩盤熔斷（費半跌 ≥4% 凍結新買單）與失守年線強制降倉機制 (2026-12-07 盤後覆盤進化)</span>
+              <span class="rounded bg-rose-500/20 px-2 py-0.5 text-[11px] text-rose-300">Active</span>
+            </div>
+            <p class="mt-2 leading-relaxed text-slate-300">
+              <strong>觸發原因：</strong>12/07 受隔夜輝達延後提交 10-Q 季報（重查台灣出口 AI 伺服器合規性）與費半重挫 -6.40% 衝擊，台股開低走低暴跌 <strong>-2,077.18 點 (-5.07%) 收 38,886.28 點</strong>（創史上收盤第 4 大跌點），單日摜破月線 (40,445)、4 萬點與年線 (39,977) 三道關卡，上市 989 家下跌、16 檔千金股鎖跌停（含我們持有之台光電 4,025、台達電 1,080、健策 4,590 及欣興 710、聯茂 528）。我們今早雖將買單退守至 -3.8%～-4.1%，但在系統性恐慌跳空下，<strong>6213 聯茂 (@562)、4576 大銀微系統 (@228)、2471 資通 (@84)</strong> 三筆買單全數觸價成交，而健策 (@5,130) 因跳空開低 4,890 鎖跌停無法賣出，導致持股水位在崩盤日逆勢暴增至 <strong>82.25%</strong>（現金降至 17.75%），單日 NAV 回落 <strong>-NT$305,353 (-6.13%)</strong> 至 NT$4,675,068。<br />
+              <strong>進化規則：</strong>① <strong>費半單日重挫 ≥ 4.0% 或大盤收盤失守年線時，啟動「系統性熔斷」——全面凍結所有新建倉買單（0 筆 BUY）</strong>，絕不在恐慌跳空第一根長黑接飛刀；② <strong>大盤位於年線下方且臨近 FOMC 利率決策前，持股水位硬上限下調至 50% 以下</strong>：明日 (12/08) 零新買單，集中火力將已跌破停損線之 <strong>3653 健策、3037 欣興、2308 台達電、4916 事欣科</strong> 紀律出清並減半 <strong>1560 中砂</strong>，迅速收回逾 190 萬元現金（將現金水位拉回 55%+），僅保留基本面營收倍增且抗跌之 <strong>2383 台光電、6213 聯茂、4576 大銀微系統、2471 資通</strong> 四檔核心標的度過 FOMC 震盪。
+            </p>
+          </div>
           <div class="rounded-xl border border-rose-500/30 bg-rose-500/5 p-4">
             <div class="flex items-center justify-between">
               <span class="font-bold text-rose-300">v1.6 箱型上緣 (42,200+) 開高禁接刀過濾器與期現貨逆價差防禦機制 (2026-12-04 盤後覆盤進化)</span>
@@ -522,16 +532,118 @@
     const INITIAL_STATE = {
       meta: {
         fundName: "台股主動動能AI策略",
-        version: "v1.6",
-        asOfDate: "2026-12-04",
+        version: "v1.7",
+        asOfDate: "2026-12-07",
         initialCapital: 5000000,
         benchmarkTicker: "2330",
         benchmarkName: "台積電",
         benchmarkInceptionPrice: 2180,
-        benchmarkCurrentPrice: 2260
+        benchmarkCurrentPrice: 2140
       },
       // Chronological / latest-first trade log — used by reconstructPortfolioAtDate() for historical holdings replay!
       trades: [
+        {
+          date: "2026-12-07",
+          action: "SELL",
+          status: "FILLED",
+          ticker: "2313",
+          name: "華通",
+          sector: "低軌衛星PCB",
+          revYoY: "+22.71%",
+          targetRange: "限價 213.0",
+          dayRange: "200.5–222.0",
+          fillPrice: 213.0,
+          shares: 2000,
+          fee: 182,
+          tax: 1278,
+          netCash: 424540,
+          note: "上週五收217破218停損，今早鎖定限價213紀律出清；今日開210最低200.5後拉升至222(收平盤217)，依保守規則取限價213成交收回NT$424,540(已實現-NT$39,658/-8.54%)"
+        },
+        {
+          date: "2026-12-07",
+          action: "BUY",
+          status: "FILLED",
+          ticker: "6213",
+          name: "聯茂",
+          sector: "AI 伺服器CCL",
+          revYoY: "+113.24%",
+          targetRange: "限價 562.0",
+          dayRange: "528.0–566.0",
+          fillPrice: 562.0,
+          shares: 1000,
+          fee: 240,
+          tax: 0,
+          netCash: -562240,
+          note: "11月營收63.90億(+113.24%)創歷史高，今早開558(低於限價562)最高566後隨大盤暴跌鎖跌停528，依保守規則取較高之限價562成交"
+        },
+        {
+          date: "2026-12-07",
+          action: "BUY",
+          status: "FILLED",
+          ticker: "4576",
+          name: "大銀微系統",
+          sector: "機器人傳動",
+          revYoY: "機器人傳動",
+          targetRange: "限價 228.0",
+          dayRange: "216.5–234.0",
+          fillPrice: 228.0,
+          shares: 1500,
+          fee: 146,
+          tax: 0,
+          netCash: -342146,
+          note: "盤前鎖定限價228.0(-3.8%)承接，早盤開229.5下探216.5觸價成交後一度拉回234，終場收224.5(-5.27%)展現相對抗跌力(帳面僅-1.58%)"
+        },
+        {
+          date: "2026-12-07",
+          action: "BUY",
+          status: "FILLED",
+          ticker: "2471",
+          name: "資通",
+          sector: "後量子資安",
+          revYoY: "後量子資安",
+          targetRange: "限價 84.0",
+          dayRange: "80.1–94.3",
+          fillPrice: 84.0,
+          shares: 3000,
+          fee: 107,
+          tax: 0,
+          netCash: -252107,
+          note: "早盤逆勢飆漲+7.8%創94.3波段新高，午後隨大盤崩跌回測80.1觸及84.0限價成交，終場收81.6(帳面-2.90%)，穩守78.5停損線"
+        },
+        {
+          date: "2026-12-07",
+          action: "SELL",
+          status: "MISSED",
+          ticker: "3653",
+          name: "健策",
+          sector: "AI 晶片散熱",
+          revYoY: "+80.68%",
+          targetRange: "限價 5,130.0",
+          dayRange: "4,590–4,890",
+          fillPrice: 0,
+          shares: 100,
+          fee: 0,
+          tax: 0,
+          netCash: 0,
+          note: "盤前鎖定5,130逢彈停利，惟今日直接跳空4,890開出並於09:10鎖死跌停4,590(-10%)，最高4,890未觸及限價，明日無條件出清"
+        },
+        {
+          date: "2026-12-07",
+          action: "SELL",
+          status: "MISSED",
+          ticker: "4916",
+          name: "事欣科",
+          sector: "航太衛星軍工",
+          revYoY: "航太衛星",
+          targetRange: "限價 115.5",
+          dayRange: "99.6–110.5",
+          fillPrice: 0,
+          shares: 1000,
+          fee: 0,
+          tax: 0,
+          netCash: 0,
+          note: "盤前鎖定115.5減半停利，今日最高110.5未觸價，終場收103.0(-5.94%)跌破106.5移動停利線（帳面仍小賺+1.94%），明日保本出清"
+        },
         {
           date: "2026-12-04",
           action: "BUY",
@@ -1062,6 +1174,9 @@
         },
         "2026-12-04": {
           "1560": 739, "3017": 2855, "3653": 5100, "2383": 4470, "2313": 217.0, "4916": 109.5, "2368": 868, "3037": 788, "3711": 579, "2454": 3850, "6213": 586, "8996": 1305, "2308": 1200, "2301": 218, "4576": 237, "2471": 87.5, "2049": 309, "2312": 28.5
+        },
+        "2026-12-07": {
+          "1560": 715, "3653": 4590, "2383": 4025, "2313": 217.0, "4916": 103.0, "3037": 710, "6213": 528, "2308": 1080, "4576": 224.5, "2471": 81.6, "3029": 152.0, "2412": 166.0, "2497": 36.05, "3051": 20.4
         }
       },
       // Daily Ledger & NAV (= Total AUM in TWD) history
@@ -1131,21 +1246,69 @@
           cash: 1561721,
           dailyCost: 634,
           tsmc: 2260
+        },
+        {
+          date: "2026-12-07",
+          nav: 4675068,
+          dailyPnl: -305353,
+          dailyPct: -6.13,
+          cumPct: -6.50,
+          investedPct: 82.25,
+          cash: 829768,
+          dailyCost: 1953,
+          tsmc: 2140
         }
       ],
       screenerPool: [
-        { ticker: "6213", name: "聯茂",       status: "下週一鎖定", close: 586,   l52: 102,   h52: 885,    revYoY: "+119.53%", chipNote: "今日跳空 606 強鎖第 2 根漲停 623 逾兩小時，大盤跌千點仍逆勢收紅 +3.35%", score: 95 },
-        { ticker: "2383", name: "台光電",     status: "核心持有",   close: 4470,  l52: 1405,  h52: 6470,   revYoY: "+203.08%", chipNote: "早盤創波段高 4,815 (+4.79%)，終場收 4,470 穩守五日線，未實現續賺 +6.89%", score: 93 },
-        { ticker: "4576", name: "大銀微系統", status: "下週一鎖定", close: 237,   l52: 102,   h52: 291,    revYoY: "機器人傳動", chipNote: "外資連 10 買＋中國機器人模組管制轉單，早盤攻漲停 250.5、終場逆勢漲 +3.95%", score: 92 },
-        { ticker: "2471", name: "資通",       status: "下週一鎖定", close: 87.5,  l52: 46.45, h52: 90.4,   revYoY: "後量子資安", chipNote: "後量子加密資安顯學，早盤一字鎖漲停 90.4 改寫新高、終場大漲 +6.45% (達 52W 高 96.8%)", score: 91 },
-        { ticker: "4916", name: "事欣科",     status: "核心持有",   close: 109.5, l52: 46.4,  h52: 127.5,  revYoY: "航太衛星", chipNote: "早盤洗盤 105.5 後強拉至 114.5、收 109.5，未實現續賺 +8.37% (已實現半倉 +16.87%)", score: 89 },
-        { ticker: "2308", name: "台達電",     status: "核心持有",   close: 1200,  l52: 864,   h52: 2585,   revYoY: "+30.12%",  chipNote: "今日開 1,300 衝 1,305 後隨大盤回測 1,235 成交、收 1,200，穩守 1,155 停損線", score: 87 },
-        { ticker: "3037", name: "欣興",       status: "核心持有",   close: 788,   l52: 197,   h52: 1420,   revYoY: "+67.62%",  chipNote: "今早下調限價至 810 成交、收 788，最低 780 守穩 765 停損線，觀察五日線支撐", score: 85 },
-        { ticker: "1560", name: "中砂",       status: "核心持有",   close: 739,   l52: 328,   h52: 1060,   revYoY: "+30.92%",  chipNote: "早盤衝高 779 後隨台積電拉回收 739，最低 735 守住 720 防守線", score: 84 },
-        { ticker: "3653", name: "健策",       status: "逢彈鎖利",   close: 5100,  l52: 2300,  h52: 7440,   revYoY: "+80.68%",  chipNote: "早盤大漲衝 5,660，尾盤最後一盤撮合壓至 5,100 (帳面仍賺 +2.99%)，下週一逢彈鎖利", score: 82 },
-        { ticker: "2313", name: "華通",       status: "破線停損",   close: 217,   l52: 81.83, h52: 303.74, revYoY: "+24.74%",  chipNote: "今日 232 成交後最後一盤殺至 217 微破 218 停損線，下週一嚴守紀律掛賣出清", score: 74 }
+        { ticker: "2412", name: "中華電",     status: "防禦觀察", close: 166.0, l52: 129.5, h52: 171.0,  revYoY: "電信資安", chipNote: "今日崩盤 2,077 點逆勢大漲 +3.11% 收 166.0，電信三雄包辦貢獻漲點前三名", score: 93 },
+        { ticker: "3029", name: "零壹",       status: "防禦觀察", close: 152.0, l52: 92.1,  h52: 158.0,  revYoY: "資安軟體", chipNote: "今日盤中創 52 週新高 158.0、崩盤中逆勢收紅 +0.33% 收 152.0（達 52W 高 96.2%）", score: 92 },
+        { ticker: "2383", name: "台光電",     status: "核心觀察", close: 4025,  l52: 1465,  h52: 6470,   revYoY: "+226.14%", chipNote: "11 月營收 265.12 億 (+226.1%) 創歷史高，今日受系統性殺盤跌停 4,025，距成本僅 -3.75%", score: 89 },
+        { ticker: "4576", name: "大銀微系統", status: "核心持有", close: 224.5, l52: 102,   h52: 291,    revYoY: "機器人傳動", chipNote: "今日 228.0 成交、盤中拉至 234 收 224.5，崩盤日帳面僅 -1.58% 展現高度抗跌性", score: 88 },
+        { ticker: "2471", name: "資通",       status: "核心持有", close: 81.6,  l52: 46.45, h52: 94.3,   revYoY: "後量子資安", chipNote: "早盤大漲 +7.8% 創 94.3 新高，午後隨大盤拉回 84 成交收 81.6，守穩 78.5 停損", score: 86 },
+        { ticker: "6213", name: "聯茂",       status: "核心觀察", close: 528,   l52: 102,   h52: 885,    revYoY: "+113.24%", chipNote: "11 月營收 63.90 億 (+113.2%) 創歷史高，今日隨 AI 族群殺跌停 528，嚴守 495 停損", score: 85 },
+        { ticker: "1560", name: "中砂",       status: "逢彈減半", close: 715,   l52: 344,   h52: 1060,   revYoY: "+30.92%",  chipNote: "今日由最低 676 強拉留長下影線收 715 (-3.25% 優於大盤)，明日 725 逢彈減半降曝險", score: 83 },
+        { ticker: "4916", name: "事欣科",     status: "保本出清", close: 103.0, l52: 48.0,  h52: 127.5,  revYoY: "航太衛星", chipNote: "今日收 103.0 跌破 106.5 移動停利線，帳面仍賺 +1.94%，明日 103.5 保本鎖利出清", score: 78 },
+        { ticker: "2308", name: "台達電",     status: "破線降倉", close: 1080,  l52: 864,   h52: 2585,   revYoY: "+30.12%",  chipNote: "受輝達重查伺服器出貨影響鎖跌停 1,080 跌破 1,155 停損線，明日紀律出清收回現金", score: 72 },
+        { ticker: "3653", name: "健策",       status: "破線停損", close: 4590,  l52: 2300,  h52: 7440,   revYoY: "+80.68%",  chipNote: "今早跳空 4,890 鎖跌停 4,590 無法觸及賣單，已破 4,955 保本底線，明日無條件出清", score: 68 }
       ],
       journals: [
+        {
+          date: "2026-12-07",
+          label: "2026-12-07 (一) 15:30 — Day 6 盤後結算（台股暴跌2,077點寫史上第4大跌點・啟動v1.7熔斷降倉）",
+          macroPulse: [
+            { label: "加權指數 (TAIEX)", value: "38,886.28", sub: "-2,077.18 (-5.07%) ・ 史上第 4 大跌點", tone: "neg" },
+            { label: "三大法人現貨", value: "-207.31 億", sub: "外資 -107.07 億 / 投信 -67.78 億 / 自營 -32.46 億", tone: "neg" },
+            { label: "櫃買指數 (OTC)", value: "-5.59%", sub: "上市 989 家下跌 ・ 16 檔千金股鎖跌停", tone: "neg" },
+            { label: "台指期與價差", value: "38,887 (-1,795)", sub: "由逆價差轉微正價差 +0.72 點 ・ 量 8 萬口", tone: "neg" },
+            { label: "新台幣匯率", value: "32.998 附近", sub: "午盤暫收 32.992 (-1.1 分) ・ 力守 33 元關卡", tone: "neu" },
+            { label: "美日韓股市 (12/07)", value: "日 -0.54% / 韓 -0.34%", sub: "費半上週五 -6.40% ・ 週四凌晨 Fed 升息決議", tone: "neg" }
+          ],
+          marketHtml: `
+            <p><strong class="text-white">台股暴跌 2,077 點創史上收盤第 4 大跌點、一舉失守月線、四萬點與年線：</strong>受上週五美股費半重挫 -6.40% (9,362.48 點)、輝達 (NVDA) 延後提交 10-Q 季報並重查台灣出口 AI 伺服器合規性重挫 -7.81%，以及美股 23 小時延長交易今早 10:00 上路（輝達夜盤一度再跌 -3.7%）影響，台股今日開盤重挫 -506.79 點後一路開低走低，終場暴跌 <span class="font-semibold text-rose-400">-2,077.18 點 (-5.07%) 收全日最低 38,886.28 點</span>，一舉貫穿月線 (40,445)、4 萬點與年線 (39,977) 三道關卡，成交值量縮至 <strong class="text-white">6,606.36 億元</strong>（上市僅 89 家上漲、高達 989 家下跌）。權值王台積電 (2330) 重挫 <span class="text-rose-400">-120 元 (-5.31%) 收全日最低 2,140 元</span>（創史上收盤第 3 大跌點），櫃買指數重挫 <span class="text-rose-400">-5.59%</span>，高達 <strong class="text-rose-400">16 檔千金股亮燈跌停</strong>（包含台達電 1,080、台光電 4,025、健策 4,590、奇鋐、致茂等），IC 載板與 CCL 族群欣興 (710)、南電、景碩、聯茂 (528) 全面跌停。</p>
+            <p><strong class="text-white">三大法人同步賣超 207.31 億（投信終止連 9 買轉賣）、台指期由逆價差轉微正價差：</strong>集中市場三大法人同步調節合計賣超 <span class="font-semibold text-rose-400">-207.31 億元</span>——其中外資及陸資賣超 <span class="text-rose-400">-107.07 億元</span>、投信終止連 9 買轉賣超 <span class="text-rose-400">-67.78 億元</span>（反映部分基金停損或換股賣壓）、自營商賣超 <span class="text-rose-400">-32.46 億元</span>。值得注意的是，在現貨暴跌 2,077 點且成交量縮至 6,606 億之際，12 月台指期跌 1,795 點收 <strong class="text-white">38,887 點</strong>，與現貨由上週五的 -273 點深幅逆價差轉為<strong class="text-emerald-400">微幅正價差 +0.72 點</strong>（12 月電子期亦為正價差 +2.73 點），且新台幣午盤暫收 32.992 元、下午約報 32.9985 元力守 33 元整數關卡，顯示殺盤已現短線恐慌惜售訊號。</p>
+            <p><strong class="text-white">日韓股市開高震盪小跌、盤面僅電信與資安股逆勢抗跌：</strong>亞股相較台股抗跌甚多，<span class="text-rose-400">日經 225 指數終場小跌 -321.37 點 (-0.54%) 收 59,623.36 點</span>，<span class="text-rose-400">韓國 KOSPI 僅小跌 -17.61 點 (-0.34%) 收 5,223.94 點</span>，凸顯今日台股重挫係高度集中於「輝達 AI 伺服器供應鏈審查」的結構性恐慌。台股盤面僅電信三雄（<strong class="text-emerald-400">中華電 2412 大漲 +3.11% 收 166.0</strong> 包辦大盤貢獻漲點前三名）、資安軟體（<strong class="text-emerald-400">零壹 3029 盤中創高 158 收紅 +0.33%</strong>）及少數中小型股（怡利電 2497 漲停 36.05、力特 3051 漲 +6.53%）逆勢收紅。本週核心變數為美東 12/09 輝達 10-Q 補交寬限日與週四凌晨 03:00 聯準會 FOMC 利率決策。</p>
+          `,
+          critiqueHtml: `
+            <p><strong class="text-rose-400">1. 史上第 4 大跌點系統性衝擊 — 16 檔千金股鎖跌停，單日 NAV 回落 -NT$305,353 (-6.13%) 至 NT$4,675,068：</strong>今日為策略啟動以來最嚴峻的系統性壓力測試！在加權指數暴跌 -5.07%、台積電重挫 -5.31%（跌回 2,140 元，低於 11/27 基期 2,180 元）且 16 檔千金股鎖死跌停的極端賣壓下，我們今早盤前鎖定的 6 筆限價委託<strong>成交 4 筆（1 賣 3 買）、未成交 2 筆（皆為賣單）</strong>：<br />
+            ・<strong class="text-white">2313 華通 (限價賣出 213.0 元 × 2,000 股 → 成交 FILLED)：</strong>今早下調停損賣價至 213.0 元，今日早盤開 210.0、最低 200.5 後迅速反彈至最高 222.0（終場收平盤 217.0），依保守規則取限價 213.0 成交收回淨現金 NT$424,540（單筆已實現 <span class="text-rose-400">-NT$39,658 / -8.54%</span>）。<br />
+            ・<strong class="text-white">3653 健策 (@5,130 賣 100 股) &amp; 4916 事欣科 (@115.5 賣 1,000 股) → 雙雙未成交 (MISSED)：</strong>健策直接跳空 4,890 開出並於 09:10 鎖死跌停 4,590 (-10%)，事欣科最高僅 110.5、終場收 103.0 (-5.94%)，導致兩筆計畫收回現金的賣單都沒能成交。<br />
+            ・<strong class="text-white">三筆限價買單全數觸價成交 (FILLED)：</strong><strong>4576 大銀微系統 (@228 買 1,500 股 → 收 224.5，帳面僅 -1.58%)</strong> 與 <strong>2471 資通 (@84 買 3,000 股，早盤還飆 +7.8% 至 94.3 → 收 81.6，帳面 -2.90%)</strong> 成功發揮分散非 AI 硬體風險之抗跌效果；惟 <strong>6213 聯茂 (@562 買 1,000 股 → 收跌停 528，帳面 -6.09%)</strong> 雖有 11 月營收 +113.2% 創高護體，仍遭 AI CCL 族群系統性拖累鎖跌停。<br />
+            ・<strong class="text-white">原持股遭遇系統性跌停：</strong><strong>2383 台光電</strong>（11 月營收 +226% 創高仍鎖跌停 4,025，帳面轉為 -3.75%）、<strong>2308 台達電</strong>（鎖跌停 1,080，帳面 -12.59%）、<strong>3037 欣興</strong>（鎖跌停 710，帳面 -12.38%）同步跌停，僅 <strong>1560 中砂</strong> 由 676 拉出長下影線收 715 (-3.25%) 優於大盤。</p>
+            <p><strong class="text-amber-300">2. 最核心的誠實檢討 — 費半暴跌 -6.4% 之日不該執行新買單，導致持股水位在崩盤日逆勢暴增至 82.25%：</strong>這是策略運行 6 天來最重要的一課！當隔夜費半單日狂瀉 -6.40%、輝達爆發 10-Q 內控與出口審查利空，且本週四還有聯準會升息決議時，即便個股營收再好、限價退守至 -4%，系統性跳空殺盤仍會讓「買單全數成交、賣單跳空落空」，造成持股水位由 68.64% 反向膨脹至 <strong class="text-rose-400">82.25%</strong>（現金僅剩 NT$829,768 / 17.75%），放大了單日回檔幅度。</p>
+            <p><strong class="text-sky-300">3. v1.7 策略進化（系統性崩盤熔斷機制＋年線下強制降倉至 50% 以下）：</strong>自 v1.7 起確立兩條風控天條：① <strong>只要隔夜費半單日跌幅 ≥ 4.0% 或大盤收盤失守年線 (39,977)，當日全面凍結所有新建倉買單（0 筆 BUY）</strong>；② <strong>明日 (12/08 週二) 零新買單，全力執行「破線紀律出清與降倉保本」</strong>——對已跌破停損線之 <strong class="text-rose-400">3653 健策 (100 股)、3037 欣興 (500 股)、2308 台達電 (500 股)</strong> 與跌破 106.5 移動停利線但仍獲利 +1.94% 之 <strong class="text-amber-300">4916 事欣科 (2,000 股)</strong> 全面掛賣出清，並逢彈減半 <strong class="text-amber-300">1560 中砂 (400 股)</strong>，目標迅速收回逾 190 萬元現金，將總持股水位壓回 40%～45% 安全防禦區，靜待週四凌晨 FOMC 利空出盡！</p>
+          `,
+          tomorrowPlan: [
+            { ticker: "3653", name: "健策",       action: "破線無條件出清 SELL", range: "限價 4,550.0", shares: "-100 股",   stop: "無條件出清", reason: "今日跳空鎖跌停 4,590 跌破 4,955 保本底線，依 v1.7 降倉天條明日設 4,550 無條件出清收回約 45.3 萬現金" },
+            { ticker: "3037", name: "欣興",       action: "破線無條件出清 SELL", range: "限價 705.0",   shares: "-500 股",   stop: "無條件出清", reason: "今日開低鎖跌停 710 跌破 765 停損線，明日設 705 無條件出清收回約 35.1 萬現金，嚴控單股虧損" },
+            { ticker: "2308", name: "台達電",     action: "破線降倉出清 SELL",   range: "限價 1,085.0", shares: "-500 股",   stop: "1,050.0",    reason: "受輝達重查伺服器出貨影響鎖跌停 1,080 跌破 1,155 停損線，明日若開盤或盤中反彈至 1,085 即紀律出清收回約 54 萬" },
+            { ticker: "4916", name: "事欣科",     action: "保本鎖利出清 SELL",   range: "限價 103.5",   shares: "-2,000 股", stop: "101.5(保本)", reason: "今日收 103.0 跌破 106.5 移動停利線，但帳面仍小賺 +1.94% (成本 101.04)，明日設 103.5 保本鎖利出清收回約 20.6 萬" },
+            { ticker: "1560", name: "中砂",       action: "逢彈減半降倉 SELL",   range: "限價 725.0",   shares: "-400 股",   stop: "675.0",      reason: "今日留長下影線收 715 (-3.25%) 相對抗跌，明日逢彈至 725 先減碼一半收回 28.9 萬現金，餘 400 股以今低 675 防守" },
+            { ticker: "2383", name: "台光電",     action: "核心續抱觀察 HOLD",   range: "續抱 (150股)", shares: "0 股",      stop: "3,800.0",    reason: "11 月營收 265.12 億 (+226.14%) 創歷史高，今日受系統性殺盤跌停 4,025（僅低於成本 -3.75%），續抱觀察止跌反彈" },
+            { ticker: "6213", name: "聯茂",       action: "核心續抱觀察 HOLD",   range: "續抱 (1,000股)", shares: "0 股",    stop: "495.0",      reason: "11 月營收 63.90 億 (+113.24%) 創歷史高，今日 562 成交收跌停 528，嚴守 495 停損、絕不攤平觀察反彈" },
+            { ticker: "4576", name: "大銀微系統", action: "核心續抱觀察 HOLD",   range: "續抱 (1,500股)", shares: "0 股",    stop: "212.0",      reason: "非 AI 伺服器機器人避風港，今日崩盤 2,077 點帳面僅 -1.58%，穩守 212 停損續抱" },
+            { ticker: "2471", name: "資通",       action: "核心續抱觀察 HOLD",   range: "續抱 (3,000股)", shares: "0 股",    stop: "78.5",       reason: "後量子資安主流，今早逆勢創高 94.3、收 81.6 守穩 78.5 停損線，續抱觀察明日反攻" }
+          ]
+        },
         {
           date: "2026-12-04",
           label: "2026-12-04 (五) 15:30 — Day 5 盤後結算（大盤開高走低狂瀉1,528點・昨日出清3股今全崩避險立功）",
